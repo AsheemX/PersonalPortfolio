@@ -1,0 +1,41 @@
+[
+  {
+    "id": "nexastore",
+    "title": "NexaStore",
+    "description": {
+      "en": "A scalable e-commerce platform with a PHP & MySQL backend, an admin dashboard, a REST API, and a Flutter mobile app in progress.",
+      "ar": "منصة تجارة إلكترونية قابلة للتوسّع بخلفية PHP وMySQL، ولوحة تحكم إدارية، وواجهة REST API، وتطبيق جوال بـ Flutter قيد التطوير."
+    },
+    "tech": ["PHP", "MySQL", "REST API", "Flutter"],
+    "github": "",
+    "demo": ""
+  },
+  {
+    "id": "malicious-url-detection",
+    "title": {
+      "en": "Malicious URL Detection Using LLM",
+      "ar": "كشف الروابط الخبيثة باستخدام نماذج اللغة"
+    },
+    "description": {
+      "en": "An academic machine-learning project that identifies malicious URLs using machine-learning and language-model techniques.",
+      "ar": "مشروع أكاديمي في التعلّم الآلي لاكتشاف الروابط الخبيثة باستخدام تقنيات التعلّم الآلي ونماذج اللغة."
+    },
+    "tech": ["Python", "Machine Learning", "NLP"],
+    "github": "",
+    "demo": ""
+  },
+  {
+    "id": "technical-education-resources",
+    "title": {
+      "en": "Technical Education & Programming Resources",
+      "ar": "موارد تعليمية وبرمجية"
+    },
+    "description": {
+      "en": "Programming tutorials, teaching materials, and practical computer-education resources for learners.",
+      "ar": "دروس برمجية ومواد تدريبية وموارد عملية لتعليم الحاسوب للمتعلمين."
+    },
+    "tech": ["Teaching", "C++", "ICDL"],
+    "github": "",
+    "demo": ""
+  }
+]

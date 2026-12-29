@@ -1,0 +1,50 @@
+/*
+  Theme tokens — Asheem Malek portfolio
+  Only three brand colors are used anywhere in this project:
+  Light Sage Green #DDE6DA · Dark Forest Green #1E3A2B · Yellow #FFD60A
+  Dark mode reuses the same three colors with inverted roles, plus
+  opacity variants, so the identity stays consistent in both themes.
+*/
+
+:root {
+  --sage: #DDE6DA;
+  --forest: #1E3A2B;
+  --yellow: #FFD60A;
+
+  --bg: var(--sage);
+  --surface: #F3F7F1;
+  --surface-raised: #FFFFFF;
+  --text: var(--forest);
+  --text-muted: rgba(30, 58, 43, 0.68);
+  --border: rgba(30, 58, 43, 0.16);
+  --nav-bg: var(--forest);
+  --nav-text: var(--sage);
+  --accent: var(--yellow);
+  --accent-text: var(--forest);
+  --shadow: 0 12px 28px rgba(30, 58, 43, 0.10);
+  --focus-ring: #1E3A2B;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0F2016;
+  --surface: #16281D;
+  --surface-raised: #132018;
+  --text: var(--sage);
+  --text-muted: rgba(221, 230, 218, 0.68);
+  --border: rgba(221, 230, 218, 0.16);
+  --nav-bg: #0A150F;
+  --nav-text: var(--sage);
+  --accent: var(--yellow);
+  --accent-text: var(--forest);
+  --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --focus-ring: #DDE6DA;
+
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}

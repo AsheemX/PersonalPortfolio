@@ -1,0 +1,137 @@
+[
+  {
+    "id": "fundamentals-still-matter",
+    "categoryKey": "fundamentals",
+    "category": { "en": "Programming Fundamentals", "ar": "أساسيات البرمجة" },
+    "date": "2025-01-15",
+    "readTime": { "en": "4 min read", "ar": "4 دقائق قراءة" },
+    "title": {
+      "en": "Why Fundamentals Still Matter in Programming",
+      "ar": "لماذا لا تزال الأساسيات مهمة في البرمجة"
+    },
+    "excerpt": {
+      "en": "Frameworks change every year, but the engineers who adapt fastest are the ones who understand what's happening underneath.",
+      "ar": "تتغيّر أطر العمل كل عام، لكن المهندسين الأسرع تكيّفًا هم من يفهمون ما يحدث في الخلفية."
+    },
+    "content": {
+      "en": [
+        "It's tempting to jump straight into frameworks and tools, but the engineers who adapt fastest are usually the ones who understand what's happening underneath — variables, control flow, data structures, and how a computer actually executes a program.",
+        "When I teach introductory courses, I spend extra time on these basics even when students are eager to build something flashy. A student who understands recursion, memory, and complexity can pick up a new language or framework in days; one who only memorized syntax struggles every time the tools change.",
+        "My advice to new programmers is simple: don't skip the boring parts. Write small programs without a framework, trace through your code by hand, and get comfortable debugging without relying on a search engine for every error message."
+      ],
+      "ar": [
+        "من المغري القفز مباشرة إلى أطر العمل والأدوات، لكن المهندسين الأسرع تكيّفًا هم غالبًا من يفهمون ما يحدث في الخلفية — المتغيرات، وتدفّق التحكم، وهياكل البيانات، وكيفية تنفيذ الحاسوب للبرنامج فعليًا.",
+        "عندما أُدرّس المقررات التمهيدية، أخصص وقتًا إضافيًا لهذه الأساسيات حتى عندما يتحمّس الطلاب لبناء شيء لافت. الطالب الذي يفهم العودية والذاكرة والتعقيد يستطيع تعلّم لغة أو إطار عمل جديد خلال أيام، بينما من يحفظ الصياغة فقط يواجه صعوبة في كل مرة تتغيّر فيها الأدوات.",
+        "نصيحتي للمبرمجين الجدد بسيطة: لا تتخطَّ الأجزاء «المملة». اكتب برامج صغيرة دون إطار عمل، وتتبّع الكود يدويًا، وتعوّد على تصحيح الأخطاء دون الاعتماد على محرك بحث لكل رسالة خطأ."
+      ]
+    }
+  },
+  {
+    "id": "clean-code-habits",
+    "categoryKey": "software-engineering",
+    "category": { "en": "Software Engineering", "ar": "هندسة البرمجيات" },
+    "date": "2025-02-20",
+    "readTime": { "en": "3 min read", "ar": "3 دقائق قراءة" },
+    "title": {
+      "en": "Clean Code Habits I Try to Teach",
+      "ar": "عادات الكود النظيف التي أحاول تعليمها"
+    },
+    "excerpt": {
+      "en": "Clean code isn't about following a style guide to the letter — it's about writing software someone else can read without a long explanation.",
+      "ar": "الكود النظيف لا يعني اتّباع دليل تنسيق حرفيًا، بل كتابة برمجيات يفهمها شخص آخر دون شرح طويل."
+    },
+    "content": {
+      "en": [
+        "Clean code isn't about following a style guide to the letter — it's about writing software that someone else (often you, six months later) can read without a long explanation.",
+        "A few habits I emphasize with students and in my own projects: name things for what they do, keep functions small enough to read in one glance, and comment on the \"why,\" not the \"what.\" Code already shows what it does; it rarely explains why a decision was made.",
+        "These habits matter even more in team settings or long-running projects, where the cost of unclear code compounds every time someone else has to work with it."
+      ],
+      "ar": [
+        "الكود النظيف لا يعني اتّباع دليل تنسيق حرفيًا — بل كتابة برمجيات يستطيع شخص آخر (وغالبًا أنت بعد ستة أشهر) قراءتها دون شرح طويل.",
+        "من العادات التي أؤكد عليها مع الطلاب وفي مشاريعي: تسمية الأشياء بما تفعله فعليًا، وإبقاء الدوال صغيرة بما يكفي لقراءتها بنظرة واحدة، والتعليق على «لماذا» وليس «ماذا». الكود يوضّح ماذا يفعل بالفعل، لكنه نادرًا ما يشرح سبب اتخاذ قرار معيّن.",
+        "تزداد أهمية هذه العادات في بيئات الفرق أو المشاريع طويلة الأمد، حيث تتراكم تكلفة الكود غير الواضح في كل مرة يضطر فيها شخص آخر للعمل عليه."
+      ]
+    }
+  },
+  {
+    "id": "getting-started-with-python",
+    "categoryKey": "python",
+    "category": { "en": "Python Programming", "ar": "برمجة بايثون" },
+    "date": "2025-04-05",
+    "readTime": { "en": "4 min read", "ar": "4 دقائق قراءة" },
+    "title": {
+      "en": "Getting Started with Python the Right Way",
+      "ar": "ابدأ تعلّم بايثون بالطريقة الصحيحة"
+    },
+    "excerpt": {
+      "en": "Python's simplicity is a gift for beginners — but it can also mean skipping concepts you'll need later.",
+      "ar": "بساطة بايثون نعمة للمبتدئين — لكنها قد تعني أيضًا تخطّي مفاهيم ستحتاجها لاحقًا."
+    },
+    "content": {
+      "en": [
+        "Python is often recommended as a first language because its syntax stays out of the way — but that simplicity can also mean beginners skip concepts they'll need later, like how types work or what's actually happening when a loop runs.",
+        "When I introduce Python to new learners, I start with small, runnable scripts rather than abstract theory: reading input, basic conditionals, and simple data processing. Seeing a program do something immediately keeps motivation high while the fundamentals are still sinking in.",
+        "Once the basics feel natural, libraries like NumPy and Pandas open the door to data-focused work — but they're far easier to learn once plain Python itself isn't a struggle."
+      ],
+      "ar": [
+        "غالبًا ما يُنصح بلغة بايثون كلغة أولى لأن صياغتها لا تقف عائقًا أمام المتعلم — لكن هذه البساطة قد تجعل المبتدئين يتخطّون مفاهيم سيحتاجونها لاحقًا، مثل كيفية عمل الأنواع أو ما يحدث فعليًا عند تنفيذ حلقة تكرارية.",
+        "عندما أُقدّم بايثون للمتعلمين الجدد، أبدأ ببرامج صغيرة وقابلة للتشغيل بدلًا من النظريات المجرّدة: قراءة المدخلات، والشروط البسيطة، ومعالجة البيانات الأساسية. رؤية البرنامج ينفّذ شيئًا فوريًا تحافظ على الحماس بينما تترسّخ الأساسيات.",
+        "بمجرد أن تصبح الأساسيات مألوفة، تفتح مكتبات مثل NumPy وPandas الباب أمام العمل على البيانات — لكن تعلّمها يصبح أسهل بكثير عندما لا تكون بايثون نفسها تحديًا."
+      ]
+    }
+  },
+  {
+    "id": "first-look-at-machine-learning",
+    "categoryKey": "ai",
+    "category": { "en": "Artificial Intelligence", "ar": "الذكاء الاصطناعي" },
+    "date": "2025-06-18",
+    "readTime": { "en": "5 min read", "ar": "5 دقائق قراءة" },
+    "title": {
+      "en": "A Practical First Look at Machine Learning",
+      "ar": "نظرة عملية أولى على التعلّم الآلي"
+    },
+    "excerpt": {
+      "en": "Most introductory ML projects boil down to a familiar pattern: collect data, extract features, train, and measure.",
+      "ar": "تختصر معظم مشاريع التعلّم الآلي التمهيدية في نمط مألوف: جمع البيانات، واستخلاص الخصائص، والتدريب، والقياس."
+    },
+    "content": {
+      "en": [
+        "Machine learning can feel intimidating from the outside, full of math notation and unfamiliar vocabulary. In practice, most introductory projects boil down to a familiar pattern: collect data, extract useful features, train a model, and measure how well it generalizes.",
+        "Working on a project to detect malicious URLs made this concrete for me — the hard part wasn't the algorithm itself, but deciding which features of a URL actually signal risk, and making sure the model wasn't just memorizing the training examples.",
+        "For anyone starting out, I'd recommend picking one small, well-defined problem and seeing it through end to end rather than trying to learn every technique before building anything."
+      ],
+      "ar": [
+        "قد يبدو التعلّم الآلي مرهقًا من الخارج، مليئًا بالرموز الرياضية والمصطلحات غير المألوفة. لكن عمليًا، تختصر معظم المشاريع التمهيدية في نمط مألوف: جمع البيانات، واستخلاص الخصائص المفيدة، وتدريب نموذج، وقياس مدى قدرته على التعميم.",
+        "العمل على مشروع لاكتشاف الروابط الخبيثة جعل هذا الأمر ملموسًا بالنسبة لي — لم يكن الجزء الصعب هو الخوارزمية نفسها، بل تحديد أي خصائص للرابط تشير فعليًا إلى خطر، والتأكد من أن النموذج لا يحفظ أمثلة التدريب فقط.",
+        "لمن يبدأ للتو، أنصح باختيار مشكلة واحدة صغيرة ومحددة جيدًا ومتابعتها من البداية للنهاية بدلًا من محاولة تعلّم كل تقنية قبل بناء أي شيء."
+      ]
+    }
+  },
+  {
+    "id": "hands-on-vs-lectures",
+    "categoryKey": "education",
+    "category": { "en": "Computer Education", "ar": "تعليم الحاسوب" },
+    "date": "2025-09-02",
+    "readTime": { "en": "3 min read", "ar": "3 دقائق قراءة" },
+    "title": {
+      "en": "Why Hands-On Practice Beats Passive Lectures",
+      "ar": "لماذا يتفوّق التطبيق العملي على المحاضرات السلبية"
+    },
+    "excerpt": {
+      "en": "Students retain far more when they're typing, clicking, and making mistakes themselves rather than watching a demo.",
+      "ar": "يستوعب الطلاب أكثر بكثير عندما يكتبون وينقرون ويخطئون بأنفسهم بدلًا من مشاهدة عرض توضيحي."
+    },
+    "content": {
+      "en": [
+        "Teaching Applied Computer Skills and running ICDL training groups taught me something lectures alone never could: students retain far more when they're typing, clicking, and making mistakes themselves rather than watching someone else do it.",
+        "In lab sessions, I try to keep explanations short and give students a task almost immediately — even a small one. Struggling briefly with a real exercise builds understanding that simply watching a demonstration doesn't.",
+        "This is also why I prepare labs carefully before each session: a well-structured hands-on exercise teaches more in twenty minutes than an hour of slides."
+      ],
+      "ar": [
+        "تدريس مقرر مهارات الحاسوب التطبيقية وإدارة مجموعات تدريب ICDL علّمني أمرًا لا تستطيع المحاضرات وحدها تعليمه: يستوعب الطلاب أكثر بكثير عندما يكتبون وينقرون ويخطئون بأنفسهم بدلًا من مشاهدة شخص آخر يقوم بذلك.",
+        "في جلسات المعمل، أحاول إبقاء الشرح قصيرًا وإعطاء الطلاب مهمة فورًا تقريبًا — حتى لو كانت صغيرة. المعاناة لفترة وجيزة مع تمرين حقيقي تبني فهمًا لا توفره مشاهدة عرض توضيحي فقط.",
+        "لهذا السبب أيضًا أجهّز المعامل بعناية قبل كل جلسة: تمرين عملي جيد التنظيم يعلّم أكثر خلال عشرين دقيقة مما تعلّمه ساعة من الشرائح."
+      ]
+    }
+  }
+]
