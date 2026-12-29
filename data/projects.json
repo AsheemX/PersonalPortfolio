@@ -13,28 +13,59 @@
   {
     "id": "malicious-url-detection",
     "title": {
-      "en": "Malicious URL Detection Using LLM",
-      "ar": "كشف الروابط الخبيثة باستخدام نماذج اللغة"
+      "en": "Malicious URL Detection Using LLMs",
+      "ar": "الكشف عن عناوين URL الخبيثة باستخدام النماذج اللغوية الكبيرة"
     },
     "description": {
-      "en": "An academic machine-learning project that identifies malicious URLs using machine-learning and language-model techniques.",
-      "ar": "مشروع أكاديمي في التعلّم الآلي لاكتشاف الروابط الخبيثة باستخدام تقنيات التعلّم الآلي ونماذج اللغة."
+      "en": "An applied study using large language models (LLMs) to detect and classify malicious URLs, built on a dataset of 38,800 URLs and reaching over 97% accuracy in initial results.",
+      "ar": "دراسة تطبيقية لاستخدام النماذج اللغوية الكبيرة (LLMs) في اكتشاف وتصنيف الروابط الخبيثة، باستخدام مجموعة بيانات تضم 38,800 رابط، مع تحقيق دقة تجاوزت 97% في النتائج الأولية."
     },
-    "tech": ["Python", "Machine Learning", "NLP"],
+    "tech": ["Python", "Machine Learning", "NLP", "LLMs"],
+    "dataset_size": 38800,
+    "accuracy": "97%+",
     "github": "",
     "demo": ""
   },
   {
-    "id": "technical-education-resources",
+    "id": "accounting-data-management-system",
     "title": {
-      "en": "Technical Education & Programming Resources",
-      "ar": "موارد تعليمية وبرمجية"
+      "en": "Accounting & Data Management System",
+      "ar": "نظام المحاسبة وإدارة البيانات"
     },
     "description": {
-      "en": "Programming tutorials, teaching materials, and practical computer-education resources for learners.",
-      "ar": "دروس برمجية ومواد تدريبية وموارد عملية لتعليم الحاسوب للمتعلمين."
+      "en": "An integrated accounting system (in progress) built with Visual Basic and an Oracle database, designed to manage complex financial operations and ensure data integrity.",
+      "ar": "تصميم وتطوير نظام محاسبي متكامل (قيد التطوير) باستخدام Visual Basic، يعتمد على قاعدة بيانات Oracle لإدارة العمليات المالية المعقدة وضمان سلامة البيانات."
     },
-    "tech": ["Teaching", "C++", "ICDL"],
+    "tech": ["Visual Basic", "Oracle"],
+    "status": "in_progress",
+    "github": "",
+    "demo": ""
+  },
+  {
+    "id": "digital-systems-interface-simulation",
+    "title": {
+      "en": "Digital Systems Interface Simulation",
+      "ar": "محاكاة وتطوير واجهات الأنظمة الرقمية"
+    },
+    "description": {
+      "en": "A website simulating the digital portal of Yemen's Ministry of Education (Sana'a), built as a model for testing system efficiency and user experience.",
+      "ar": "بناء موقع إلكتروني يحاكي البوابة الرقمية لوزارة التربية والتعليم (صنعاء)، كنموذج لاختبار كفاءة الأنظمة وتجربة المستخدم."
+    },
+    "tech": ["HTML5", "CSS3", "JavaScript"],
+    "github": "",
+    "demo": ""
+  },
+  {
+    "id": "portfolio-website-development",
+    "title": {
+      "en": "Portfolio Website Development",
+      "ar": "تطوير مواقع الويب (Portfolio)"
+    },
+    "description": {
+      "en": "Designing professional portfolio sites for businesses, with a dynamic dashboard for managing content and services, alongside interactive personal portfolios showcasing experience and projects.",
+      "ar": "تصميم مواقع احترافية لعرض خدمات الشركات، مع لوحة تحكم ديناميكية لإدارة المحتوى، إضافة إلى مواقع شخصية تفاعلية لعرض الخبرات والمشاريع."
+    },
+    "tech": ["HTML5", "CSS3", "JavaScript", "UI/UX Design"],
     "github": "",
     "demo": ""
   }

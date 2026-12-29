@@ -12,6 +12,14 @@ language (EN/AR) switching work across every page and persist via
 `localStorage`. Everything has been tested locally with a headless browser
 — see **Testing notes** below for exactly what was checked.
 
+Real content from Asheem's technical and academic CVs is now wired in
+throughout: real email, phone, location (Taiz, Yemen), LinkedIn and GitHub
+links; GPA (91.37%) and research interests on the Education page; the full
+7-role academic + field-training history on the Experience page; the real,
+CV-categorized skill set; 5 real projects (including updated stats for the
+malicious-URL-detection project — 38,800 URLs, 97%+ accuracy); and all 5
+real certificates/diplomas on the Certificates page (no more empty state).
+
 ## Folder structure
 
 ```
@@ -30,19 +38,16 @@ Personal-Portfolio/
 └── README.md
 ```
 
-## Before you publish — placeholders to replace
+## Before you publish — what's left to fill in
 
-Per the brief, no real contact details, social links, certificates, or
-project URLs were invented. Search the project for these and fill them in:
+Real contact details, education, experience, skills, projects, and
+certificates are now all sourced from Asheem's CVs — nothing in those
+sections is invented. Two things remain, since they weren't in any
+document provided:
 
-- **Email** — `your-email@example.com` (header/footer links, `assets/js/contact.js` `DEST_EMAIL`, meta tags)
-- **LinkedIn / GitHub URLs** — `#` placeholders in every page's header/footer and on the Contact page
-- **Location** — `[City, Country]` on the Contact page
-- **CV file** — add your real PDF at `assets/documents/Asheem-Malek-CV.pdf` (see the note in that folder)
-- **Training organization name** — `[Training organization / institute name]` on the Experience page (not specified in the brief)
-- **Project links** — GitHub/live-demo links on the Projects page and in `data/projects.json` are empty placeholders
-- **Certificates** — the Certificates page intentionally ships empty (no certificates were provided); it includes a dashed-border template card showing the expected shape
-- **Domain** — replace `your-domain-here.com` in every page's canonical/OG tags, `robots.txt`, and `sitemap.xml` with your real domain once you have one
+- **CV file** — add the real PDF at `assets/documents/Asheem-Malek-CV.pdf` (see the note in that folder) so the homepage's "Download CV" button works
+- **Project links** — the GitHub/live-demo links on each project card (and in `data/projects.json`) are placeholders, since no repository or demo URLs were given; add the real ones when available
+- **Domain** — replace `your-domain-here.com` in every page's canonical/OG tags, `robots.txt`, and `sitemap.xml` once a real domain is chosen
 
 ## Running it locally
 

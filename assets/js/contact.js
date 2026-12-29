@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("contactForm");
   if (!form) return;
 
-  const DEST_EMAIL = "your-email@example.com"; // TODO: replace with your real email
+  const DEST_EMAIL = "asheem.malek@gmail.com";
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function t(key, fallback) {
