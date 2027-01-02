@@ -1,6 +1,13 @@
-Place your real CV/resume PDF here, named exactly:
+Asheem Malek — CV / resume files
+================================
 
-    Asheem-Malek-CV.pdf
+Asheem-Malek-CV.pdf is the real, two-page Arabic CV. The homepage and
+Contact page "Download CV" buttons link to this file, so it works even
+before the Supabase CMS is configured.
 
-The "Download CV" button on the homepage links to assets/documents/Asheem-Malek-CV.pdf.
-Delete this file once your real CV is in place.
+To replace it, either:
+  1. Upload the new PDF through the admin dashboard (Resume section), which
+     stores it in Supabase Storage and updates the site without a commit; or
+  2. Replace this file in the repository with a new PDF using the same name.
+
+Keep the file name exactly: Asheem-Malek-CV.pdf

@@ -34,6 +34,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body { margin: 0; padding: 0; }
 
@@ -95,6 +96,12 @@ code { font-family: "JetBrains Mono", monospace; font-size: 0.9em; }
 .stats span { color: var(--muted); font-size: 0.9rem; }
 .notice { margin-top: 18px; padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px dashed var(--border); }
 .notice p { margin: 6px 0 0; color: var(--muted); }
+.quick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.recent-updates { margin-top: 24px; }
+.recent-updates h2 { font-size: 1.05rem; margin: 0 0 10px; }
+.recent-list { display: grid; gap: 8px; }
+.recent-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--raised); border: 1px solid var(--border); border-radius: 10px; }
+.recent-item span { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
 
 /* Forms ------------------------------------------------------------------ */
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }

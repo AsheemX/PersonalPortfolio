@@ -6,8 +6,13 @@
       "en": "A scalable e-commerce platform with a PHP & MySQL backend, an admin dashboard, a REST API, and a Flutter mobile app in progress.",
       "ar": "منصة تجارة إلكترونية قابلة للتوسّع بخلفية PHP وMySQL، ولوحة تحكم إدارية، وواجهة REST API، وتطبيق جوال بـ Flutter قيد التطوير."
     },
-    "tech": ["PHP", "MySQL", "REST API", "Flutter"],
-    "github": "",
+    "tech": [
+      "PHP",
+      "MySQL",
+      "REST API",
+      "Flutter"
+    ],
+    "github": "https://github.com/AsheemX/E-CommerceStore",
     "demo": ""
   },
   {
@@ -20,7 +25,12 @@
       "en": "An applied study using large language models (LLMs) to detect and classify malicious URLs, built on a dataset of 38,800 URLs and reaching over 97% accuracy in initial results.",
       "ar": "دراسة تطبيقية لاستخدام النماذج اللغوية الكبيرة (LLMs) في اكتشاف وتصنيف الروابط الخبيثة، باستخدام مجموعة بيانات تضم 38,800 رابط، مع تحقيق دقة تجاوزت 97% في النتائج الأولية."
     },
-    "tech": ["Python", "Machine Learning", "NLP", "LLMs"],
+    "tech": [
+      "Python",
+      "Machine Learning",
+      "NLP",
+      "LLMs"
+    ],
     "dataset_size": 38800,
     "accuracy": "97%+",
     "github": "",
@@ -36,7 +46,10 @@
       "en": "An integrated accounting system (in progress) built with Visual Basic and an Oracle database, designed to manage complex financial operations and ensure data integrity.",
       "ar": "تصميم وتطوير نظام محاسبي متكامل (قيد التطوير) باستخدام Visual Basic، يعتمد على قاعدة بيانات Oracle لإدارة العمليات المالية المعقدة وضمان سلامة البيانات."
     },
-    "tech": ["Visual Basic", "Oracle"],
+    "tech": [
+      "Visual Basic",
+      "Oracle"
+    ],
     "status": "in_progress",
     "github": "",
     "demo": ""
@@ -51,8 +64,12 @@
       "en": "A website simulating the digital portal of Yemen's Ministry of Education (Sana'a), built as a model for testing system efficiency and user experience.",
       "ar": "بناء موقع إلكتروني يحاكي البوابة الرقمية لوزارة التربية والتعليم (صنعاء)، كنموذج لاختبار كفاءة الأنظمة وتجربة المستخدم."
     },
-    "tech": ["HTML5", "CSS3", "JavaScript"],
-    "github": "",
+    "tech": [
+      "HTML5",
+      "CSS3",
+      "JavaScript"
+    ],
+    "github": "https://github.com/AsheemX/ProjectYemenExam",
     "demo": ""
   },
   {
@@ -65,8 +82,13 @@
       "en": "Designing professional portfolio sites for businesses, with a dynamic dashboard for managing content and services, alongside interactive personal portfolios showcasing experience and projects.",
       "ar": "تصميم مواقع احترافية لعرض خدمات الشركات، مع لوحة تحكم ديناميكية لإدارة المحتوى، إضافة إلى مواقع شخصية تفاعلية لعرض الخبرات والمشاريع."
     },
-    "tech": ["HTML5", "CSS3", "JavaScript", "UI/UX Design"],
-    "github": "",
+    "tech": [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "UI/UX Design"
+    ],
+    "github": "https://github.com/AsheemX/PortfolioProject",
     "demo": ""
   }
 ]

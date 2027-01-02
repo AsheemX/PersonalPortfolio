@@ -13,7 +13,16 @@
 
   var LANG_KEY = 'am-admin-lang';
   var THEME_KEY = 'am-admin-theme';
-  var lang = localStorage.getItem(LANG_KEY) || 'ar';
+
+  /* Storage may be blocked; the dashboard must still open and switch language. */
+  function readStored(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStored(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+
+  var lang = readStored(LANG_KEY) || 'ar';
 
   /* ------------------------------------------------------------------ */
   /* Translations                                                       */
@@ -50,11 +59,14 @@
       'overview.eyebrow': 'نظرة عامة',
       'overview.title': 'مرحبًا بعودتك',
       'overview.subtitle': 'أدر محتوى محفظتك دون تعديل ملفات HTML أو JSON.',
+      'overview.recent': 'آخر التحديثات',
+      'overview.recent.empty': 'لا توجد تحديثات مسجلة بعد.',
       'overview.notice.title': 'إعداد أول؟',
       'overview.notice.text': 'نفّذ supabase-schema.sql وsupabase-seed.sql قبل استخدام إدارة المحتوى. راجع SUPABASE-SETUP.md.',
       'stat.projects': 'المشاريع المنشورة',
       'stat.certificates': 'الشهادات',
       'stat.articles': 'المقالات المنشورة',
+      'stat.drafts': 'مسودات المقالات',
       'stat.resumes': 'نسخ السيرة الذاتية',
       'stat.education': 'المؤهلات التعليمية',
       'stat.experience': 'الخبرات',
@@ -104,7 +116,7 @@
       'projects.sort_order': 'ترتيب العرض',
       'projects.is_published': 'منشور على الموقع',
       'projects.cover': 'صورة الغلاف',
-      'projects.cover.hint': 'تُرفع الصورة الأصلية وتُنشأ نسخة WebP محسّنة.',
+      'projects.cover.hint': 'تُحوَّل الصورة إلى WebP محسّنة قبل رفعها؛ الأصل غير محفوظ.',
       'projects.cover.none': 'لم تُختر صورة غلاف جديدة',
       'projects.images': 'صور إضافية (يمكن اختيار عدة صور)',
       'projects.save': 'حفظ المشروع',
@@ -117,6 +129,7 @@
       'projects.publish': 'نشر',
       'projects.unpublish': 'إخفاء',
       'projects.confirmDelete': 'هل تريد حذف هذا المشروع نهائيًا؟ ستُحذف صوره أيضًا.',
+      'projects.confirmImageDelete': 'هل تريد حذف هذه الصورة؟',
       'certificates.eyebrow': 'الشهادات والدورات',
       'certificates.title': 'الشهادات والدورات',
       'certificates.subtitle': 'أضف الشهادات وملفاتها وتحكم في نشرها.',
@@ -125,6 +138,8 @@
       'certificates.issuer_en': 'الجهة المانحة (إنجليزي)',
       'certificates.issuer_ar': 'الجهة المانحة (عربي)',
       'certificates.issue_date': 'تاريخ الحصول عليها',
+      'certificates.date_label_en': 'نص التاريخ للعرض (إنجليزي، اختياري)',
+      'certificates.date_label_ar': 'نص التاريخ للعرض (عربي، اختياري)',
       'certificates.category': 'التصنيف',
       'certificates.credential_id': 'رقم الشهادة',
       'certificates.verify_url': 'رابط التحقق',
@@ -199,6 +214,8 @@
       'experience.location_ar': 'الموقع (عربي)',
       'experience.start_date': 'تاريخ البداية',
       'experience.end_date': 'تاريخ النهاية',
+      'experience.date_label_en': 'نص التاريخ للعرض (إنجليزي، اختياري)',
+      'experience.date_label_ar': 'نص التاريخ للعرض (عربي، اختياري)',
       'experience.is_current': 'خبرة حالية',
       'experience.sort_order': 'ترتيب العرض',
       'experience.description_en': 'المسؤوليات والمهام (إنجليزي، سطر لكل نقطة)',
@@ -253,6 +270,9 @@
       'articles.sort_order': 'ترتيب أو أولوية العرض',
       'articles.is_published': 'منشور',
       'articles.cover': 'صورة الغلاف',
+      'articles.cover.none': 'لم تُختر صورة غلاف جديدة',
+      'articles.preview': 'معاينة قبل النشر',
+      'articles.preview.title': 'معاينة المقال (مسودة)',
       'articles.meta_title_en': 'Meta Title (إنجليزي)',
       'articles.meta_title_ar': 'Meta Title (عربي)',
       'articles.meta_description_en': 'Meta Description (إنجليزي)',
@@ -270,8 +290,10 @@
       'settings.eyebrow': 'إعدادات الموقع',
       'settings.title': 'إعدادات الموقع',
       'settings.subtitle': 'إعدادات عامة اختيارية للصفحات العامة.',
-      'settings.site_title': 'عنوان الموقع',
-      'settings.site_description': 'وصف الموقع الافتراضي',
+      'settings.site_title_en': 'عنوان الموقع (إنجليزي)',
+      'settings.site_title_ar': 'عنوان الموقع (عربي)',
+      'settings.site_description_en': 'الوصف الافتراضي (إنجليزي)',
+      'settings.site_description_ar': 'الوصف الافتراضي (عربي)',
       'settings.contact_email': 'البريد الإلكتروني للتواصل',
       'settings.save': 'حفظ الإعدادات',
       'settings.saved': 'تم حفظ الإعدادات.',
@@ -281,7 +303,12 @@
       'msg.invalidImage': 'تعذّرت قراءة الصورة.',
       'msg.webpFailed': 'تعذّر تحويل الصورة إلى WebP.',
       'msg.notConfigured': 'Supabase غير مضبوط.',
-      'msg.uploadFailed': 'تعذّر رفع الملف.'
+      'msg.uploadFailed': 'تعذّر رفع الملف.',
+      'msg.invalidFile': 'نوع الملف أو امتداده غير مدعوم.',
+      'msg.invalidPdf': 'الرجاء اختيار ملف PDF صالح.',
+      'msg.emptyFile': 'الملف المحدد فارغ.',
+      'msg.notPdf': 'الرجاء اختيار ملف PDF صالح.',
+      'record.hidden': 'مخفي / مسودة'
     },
     en: {
       'eyebrow': 'Private content management',
@@ -314,11 +341,14 @@
       'overview.eyebrow': 'Overview',
       'overview.title': 'Welcome back',
       'overview.subtitle': 'Manage your portfolio without editing HTML or JSON files.',
+      'overview.recent': 'Recent updates',
+      'overview.recent.empty': 'No updates have been recorded yet.',
       'overview.notice.title': 'First setup?',
       'overview.notice.text': 'Run supabase-schema.sql and supabase-seed.sql before managing content. See SUPABASE-SETUP.md.',
       'stat.projects': 'Published projects',
       'stat.certificates': 'Certificates',
       'stat.articles': 'Published articles',
+      'stat.drafts': 'Article drafts',
       'stat.resumes': 'CV versions',
       'stat.education': 'Education entries',
       'stat.experience': 'Experience entries',
@@ -368,7 +398,7 @@
       'projects.sort_order': 'Display order',
       'projects.is_published': 'Published on the website',
       'projects.cover': 'Cover image',
-      'projects.cover.hint': 'The original is uploaded and a WebP copy is generated.',
+      'projects.cover.hint': 'The image is converted to an optimised WebP before upload; the original is not retained.',
       'projects.cover.none': 'No new cover image selected',
       'projects.images': 'Additional images (multiple allowed)',
       'projects.save': 'Save project',
@@ -381,6 +411,7 @@
       'projects.publish': 'Publish',
       'projects.unpublish': 'Unpublish',
       'projects.confirmDelete': 'Delete this project permanently? Its images will be deleted too.',
+      'projects.confirmImageDelete': 'Delete this image?',
       'certificates.eyebrow': 'Certificates & courses',
       'certificates.title': 'Certificates & courses',
       'certificates.subtitle': 'Add certificates and their files, and control publication.',
@@ -389,6 +420,8 @@
       'certificates.issuer_en': 'Issuer (English)',
       'certificates.issuer_ar': 'Issuer (Arabic)',
       'certificates.issue_date': 'Date earned',
+      'certificates.date_label_en': 'Display date text (English, optional)',
+      'certificates.date_label_ar': 'Display date text (Arabic, optional)',
       'certificates.category': 'Category',
       'certificates.credential_id': 'Credential ID',
       'certificates.verify_url': 'Verification URL',
@@ -463,6 +496,8 @@
       'experience.location_ar': 'Location (Arabic)',
       'experience.start_date': 'Start date',
       'experience.end_date': 'End date',
+      'experience.date_label_en': 'Display date text (English, optional)',
+      'experience.date_label_ar': 'Display date text (Arabic, optional)',
       'experience.is_current': 'Current role',
       'experience.sort_order': 'Display order',
       'experience.description_en': 'Responsibilities (English, one per line)',
@@ -517,6 +552,9 @@
       'articles.sort_order': 'Display order or priority',
       'articles.is_published': 'Published',
       'articles.cover': 'Cover image',
+      'articles.cover.none': 'No new cover image selected',
+      'articles.preview': 'Preview before publishing',
+      'articles.preview.title': 'Article preview (draft)',
       'articles.meta_title_en': 'Meta Title (English)',
       'articles.meta_title_ar': 'Meta Title (Arabic)',
       'articles.meta_description_en': 'Meta Description (English)',
@@ -534,8 +572,10 @@
       'settings.eyebrow': 'Site settings',
       'settings.title': 'Site settings',
       'settings.subtitle': 'Optional global settings for the public pages.',
-      'settings.site_title': 'Site title',
-      'settings.site_description': 'Default site description',
+      'settings.site_title_en': 'Site title (English)',
+      'settings.site_title_ar': 'Site title (Arabic)',
+      'settings.site_description_en': 'Default description (English)',
+      'settings.site_description_ar': 'Default description (Arabic)',
       'settings.contact_email': 'Contact email',
       'settings.save': 'Save settings',
       'settings.saved': 'Settings saved.',
@@ -545,7 +585,12 @@
       'msg.invalidImage': 'Could not read the image.',
       'msg.webpFailed': 'Could not convert the image to WebP.',
       'msg.notConfigured': 'Supabase is not configured.',
-      'msg.uploadFailed': 'Upload failed.'
+      'msg.uploadFailed': 'Upload failed.',
+      'msg.invalidFile': 'The file type or extension is not supported.',
+      'msg.invalidPdf': 'Please choose a valid PDF file.',
+      'msg.emptyFile': 'The selected file is empty.',
+      'msg.notPdf': 'Please choose a valid PDF file.',
+      'record.hidden': 'Hidden / draft'
     }
   };
 
@@ -573,11 +618,29 @@
     var msg = (err && err.message) || '';
     if (msg === 'file-too-large') return t('msg.tooLarge');
     if (msg === 'not-image') return t('msg.notImage');
+    if (msg === 'invalid-file-type') return t('msg.invalidFile');
+    if (msg === 'invalid-pdf') return t('msg.invalidPdf');
+    if (msg === 'empty-file') return t('msg.emptyFile');
     if (msg === 'invalid-image') return t('msg.invalidImage');
     if (msg === 'webp-failed') return t('msg.webpFailed');
     if (msg === 'supabase-not-configured' || msg === 'missing-arguments') return t('msg.notConfigured');
     if (/storage/i.test(msg) || /upload/i.test(msg)) return t('msg.uploadFailed');
     return t('msg.generic');
+  }
+
+  async function deleteCreatedRow(table, id) {
+    if (!id) return false;
+    try {
+      var result = await db.from(table).delete().eq('id', id);
+      if (result.error) {
+        console.warn('Created row rollback failed.', table, result.error);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.warn('Created row rollback failed.', table, err);
+      return false;
+    }
   }
 
   function applyLang() {
@@ -593,6 +656,8 @@
       ? (lang === 'ar' ? 'فاتح' : 'Light')
       : t('topbar.theme');
     refreshRecordLabels();
+    var articlePreview = $('#articlePreview');
+    if (articlePreview && !articlePreview.hidden) renderArticlePreview();
   }
 
   function applyTheme(theme) {
@@ -621,11 +686,26 @@
 
   function toDate(value) {
     var date = value ? new Date(value) : null;
-    return date && !isNaN(date.getTime()) ? value : '';
+    return date && !isNaN(date.getTime()) ? value : null;
   }
 
   function shortText(value, max) {
     return String(value || '').trim().slice(0, max || 120);
+  }
+
+  function formatBytes(value) {
+    var bytes = Number(value || 0);
+    if (!bytes) return '';
+    if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function formatAdminDate(value) {
+    if (!value) return '';
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return String(value);
+    try { return date.toLocaleDateString(lang === 'ar' ? 'ar' : 'en', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    catch (err) { return String(value); }
   }
 
   function listOf(table) {
@@ -666,7 +746,7 @@
 
     var badge = document.createElement('span');
     badge.className = 'badge ' + (opts.published ? 'on' : 'off');
-    badge.textContent = opts.published ? t(opts.publishKey) : t('projects.status.in_progress');
+    badge.textContent = opts.published ? t(opts.publishKey) : t('record.hidden');
     row.appendChild(badge);
 
     var actions = document.createElement('div');
@@ -729,7 +809,7 @@
   /* ------------------------------------------------------------------ */
   async function init() {
     applyLang();
-    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    applyTheme(readStored(THEME_KEY) || 'light');
     bindChrome();
 
     if (!db) {
@@ -768,6 +848,7 @@
       loadArticles(),
       loadSettings()
     ]);
+    renderRecent();
   }
 
   function bindChrome() {
@@ -777,18 +858,21 @@
         $$('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + btn.getAttribute('data-tab')); });
       });
     });
+    $$('[data-shortcut]').forEach(function (btn) {
+      btn.addEventListener('click', function () { activateTab(btn.getAttribute('data-shortcut')); });
+    });
 
     var langBtn = $('#langToggle');
     if (langBtn) langBtn.addEventListener('click', function () {
       lang = lang === 'ar' ? 'en' : 'ar';
-      localStorage.setItem(LANG_KEY, lang);
+      writeStored(LANG_KEY, lang);
       applyLang();
     });
 
     var themeBtn = $('#themeToggle');
     if (themeBtn) themeBtn.addEventListener('click', function () {
       var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, next);
+      writeStored(THEME_KEY, next);
       applyTheme(next);
     });
 
@@ -835,23 +919,67 @@
   /* ------------------------------------------------------------------ */
   /* Overview                                                           */
   /* ------------------------------------------------------------------ */
+  function renderRecent() {
+    var wrap = $('#recentChanges');
+    if (!wrap) return;
+    var entries = [];
+    var groups = [
+      { rows: projects, tab: 'projects', title: function (row) { return row.title_en || row.title_ar || row.slug; } },
+      { rows: certificates, tab: 'certificates', title: function (row) { return row.title_en || row.title_ar; } },
+      { rows: education, tab: 'education', title: function (row) { return row.degree_en || row.institution_en; } },
+      { rows: experience, tab: 'experience', title: function (row) { return row.title_en || row.org_en; } },
+      { rows: skills, tab: 'skills', title: function (row) { return row.name_en || row.name_ar; } },
+      { rows: articles, tab: 'articles', title: function (row) { return row.title_en || row.title_ar || row.slug; } },
+      { rows: resumes, tab: 'resumes', title: function (row) { return t('resumes.lang.' + (row.language || 'en')); } }
+    ];
+    groups.forEach(function (group) {
+      (group.rows || []).forEach(function (row) {
+        if (!row.updated_at) return;
+        entries.push({ title: group.title(row) || '', date: row.updated_at, tab: group.tab });
+      });
+    });
+    entries.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    entries = entries.slice(0, 5);
+    if (!entries.length) {
+      emptyState(wrap, 'overview.recent.empty');
+      return;
+    }
+    wrap.replaceChildren.apply(wrap, entries.map(function (entry) {
+      var item = document.createElement('div');
+      item.className = 'recent-item';
+      var body = document.createElement('div');
+      var title = document.createElement('strong');
+      title.textContent = entry.title || t('tab.' + entry.tab);
+      body.appendChild(title);
+      item.appendChild(body);
+      var date = document.createElement('span');
+      date.textContent = formatAdminDate(entry.date);
+      item.appendChild(date);
+      return item;
+    }));
+  }
+
   async function loadOverview() {
     try {
       var results = await Promise.all([
         db.from('projects').select('id', { count: 'exact', head: true }).eq('is_published', true),
         db.from('certificates').select('id', { count: 'exact', head: true }).eq('is_published', true),
         db.from('articles').select('id', { count: 'exact', head: true }).eq('is_published', true),
+        db.from('articles').select('id', { count: 'exact', head: true }).eq('is_published', false),
         db.from('resumes').select('id', { count: 'exact', head: true }),
         db.from('education').select('id', { count: 'exact', head: true }).eq('is_published', true),
         db.from('experiences').select('id', { count: 'exact', head: true }).eq('is_published', true),
         db.from('skills').select('id', { count: 'exact', head: true }).eq('is_published', true)
       ]);
-      var ids = ['statProjects', 'statCertificates', 'statArticles', 'statResumes', 'statEducation', 'statExperience', 'statSkills'];
+      var failed = results.find(function (result) { return result.error; });
+      if (failed) throw failed.error;
+      var ids = ['statProjects', 'statCertificates', 'statArticles', 'statDrafts', 'statResumes', 'statEducation', 'statExperience', 'statSkills'];
       ids.forEach(function (id, i) {
         var count = results[i].count;
         var node = document.getElementById(id);
         if (node) node.textContent = count != null ? count : '—';
       });
+      renderRecent();
     } catch (err) {
       console.warn('Overview could not be loaded.', err);
     }
@@ -862,6 +990,8 @@
   /* ------------------------------------------------------------------ */
   var storedPhotoPath = '';
   var storedPhotoUrl = '';
+  var storedPhotoOriginalPath = '';
+  var storedPhotoOriginalUrl = '';
 
   var PROFILE_FIELDS = [
     'full_name', 'title_en', 'title_ar', 'tagline_en', 'tagline_ar',
@@ -882,6 +1012,12 @@
       });
       storedPhotoPath = data.photo_path || '';
       storedPhotoUrl = data.photo_url || '';
+      storedPhotoOriginalPath = data.photo_original_path || '';
+      storedPhotoOriginalUrl = data.photo_original_url || '';
+      if (storedPhotoPath && media) {
+        var photoUrl = await media.signedUrl('profile', storedPhotoPath);
+        if (photoUrl) storedPhotoUrl = photoUrl;
+      }
       var preview = $('#profilePreview');
       if (preview && storedPhotoUrl) {
         preview.src = storedPhotoUrl;
@@ -922,38 +1058,45 @@
       });
 
       var file = photo.files[0];
-      if (file) {
-        try {
-          var uploaded = await media.uploadFile({
-            bucket: 'profile',
-            folder: 'profile',
-            file: file,
-            optimize: true,
-            maxDim: 1000,
-            quality: 0.9
+      var uploaded = null;
+      var persisted = false;
+      try {
+        if (file) {
+          uploaded = await media.uploadFile({
+            bucket: 'profile', folder: 'profile', file: file,
+            optimize: true, retainOriginal: true, maxDim: 1000, quality: 0.9
           });
-          payload.photo_url = uploaded.url;
+          /* Store durable paths, not expiring signed URLs. */
+          payload.photo_url = '';
           payload.photo_path = uploaded.path;
-          if (storedPhotoPath && storedPhotoPath !== uploaded.path) {
-            await media.removeFile('profile', storedPhotoPath);
+          payload.photo_original_url = '';
+          payload.photo_original_path = uploaded.originalPath;
+        } else {
+          payload.photo_url = storedPhotoPath ? '' : storedPhotoUrl;
+          payload.photo_path = storedPhotoPath;
+          payload.photo_original_url = storedPhotoOriginalPath ? '' : storedPhotoOriginalUrl;
+          payload.photo_original_path = storedPhotoOriginalPath;
+        }
+
+        var { error } = await db.from('profiles').update(payload).eq('id', true);
+        if (error) throw error;
+        persisted = true;
+        if (uploaded) {
+          if (storedPhotoPath && storedPhotoPath !== uploaded.path) await media.removeFile('profile', storedPhotoPath);
+          if (storedPhotoOriginalPath && storedPhotoOriginalPath !== uploaded.originalPath) {
+            await media.removeFile('profile', storedPhotoOriginalPath);
           }
           storedPhotoPath = uploaded.path;
           storedPhotoUrl = uploaded.url;
-        } catch (err) {
-          setMessage('profileMessage', errorText(err), true);
-          if (submit) submit.disabled = false;
-          return;
+          storedPhotoOriginalPath = uploaded.originalPath;
+          storedPhotoOriginalUrl = uploaded.originalUrl;
         }
-      } else {
-        payload.photo_url = storedPhotoUrl;
-        payload.photo_path = storedPhotoPath;
-      }
-
-      try {
-        var { error } = await db.from('profiles').update(payload).eq('id', true);
-        if (error) throw error;
         setMessage('profileMessage', t('profile.saved'), false);
       } catch (err) {
+        if (uploaded && !persisted) {
+          await media.removeFile('profile', uploaded.path);
+          if (uploaded.originalPath) await media.removeFile('profile', uploaded.originalPath);
+        }
         setMessage('profileMessage', errorText(err), true);
       }
       if (submit) submit.disabled = false;
@@ -965,6 +1108,8 @@
   /* ------------------------------------------------------------------ */
   var projects = [];
   var editingImages = [];
+  var pendingProjectImages = [];
+  var pendingProjectImageUrls = [];
 
   function projectForm() { return $('#projectForm'); }
 
@@ -979,7 +1124,14 @@
     var coverName = $('#coverName');
     if (coverName) coverName.textContent = t('projects.cover.none');
     editingImages = [];
+    clearPendingProjectImages();
     renderEditingImages();
+  }
+
+  function clearPendingProjectImages() {
+    pendingProjectImageUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+    pendingProjectImageUrls = [];
+    pendingProjectImages = [];
   }
 
   function bindProjectForm() {
@@ -1000,6 +1152,16 @@
       }
     });
 
+    var extra = $('#projectImages');
+    if (extra) extra.addEventListener('change', function () {
+      clearPendingProjectImages();
+      pendingProjectImages = Array.prototype.slice.call(extra.files || []);
+      pendingProjectImages.forEach(function (file) {
+        pendingProjectImageUrls.push(URL.createObjectURL(file));
+      });
+      renderEditingImages();
+    });
+
     var reset = $('#projectReset');
     if (reset) reset.addEventListener('click', function () {
       resetProjectForm();
@@ -1018,6 +1180,9 @@
         .order('created_at', { ascending: false });
       if (error) throw error;
       projects = data || [];
+      if (projects.length && media) {
+        projects = await media.hydrate(projects, 'projects', [['cover_image_path', 'cover_image_url']]);
+      }
       renderProjects();
     } catch (err) {
       console.warn('Projects could not be loaded.', err);
@@ -1064,11 +1229,17 @@
     var cover = $('#projectCover');
     cover.value = '';
     var coverPreview = $('#coverPreview');
-    if (coverPreview) coverPreview.hidden = true;
+    if (coverPreview) {
+      coverPreview.hidden = !project.cover_image_url;
+      if (project.cover_image_url) coverPreview.src = project.cover_image_url;
+    }
     var coverName = $('#coverName');
-    if (coverName) coverName.textContent = t('projects.cover.none');
+    if (coverName) coverName.textContent = project.cover_image_path
+      ? (lang === 'ar' ? 'الغلاف الحالي' : 'Current cover')
+      : t('projects.cover.none');
     var extra = $('#projectImages');
     if (extra) extra.value = '';
+    clearPendingProjectImages();
     var hint = $('#projectImagesHint');
     if (hint) hint.textContent = '';
 
@@ -1087,6 +1258,9 @@
         .order('sort_order', { ascending: true });
       if (error) throw error;
       editingImages = data || [];
+      if (editingImages.length && media) {
+        editingImages = await media.hydrate(editingImages, 'projects', [['image_path', 'image_url']]);
+      }
     } catch (err) {
       console.warn('Project images could not be loaded.', err);
     }
@@ -1099,33 +1273,57 @@
     wrap.innerHTML = '';
     var hint = $('#projectImagesHint');
     if (hint) {
-      hint.textContent = editingImages.length
-        ? (lang === 'ar' ? 'الصور الحالية: ' : 'Current images: ') + editingImages.length
-        : '';
+      var parts = [];
+      if (editingImages.length) parts.push((lang === 'ar' ? 'الصور الحالية: ' : 'Current images: ') + editingImages.length);
+      if (pendingProjectImages.length) parts.push((lang === 'ar' ? 'صور جديدة: ' : 'New images: ') + pendingProjectImages.length);
+      hint.textContent = parts.join(' · ');
     }
     editingImages.forEach(function (image) {
       var item = document.createElement('div');
       item.className = 'thumb';
-      var img = document.createElement('img');
-      img.src = image.image_url;
-      img.alt = '';
-      img.loading = 'lazy';
+      if (image.image_url) {
+        var img = document.createElement('img');
+        img.src = image.image_url;
+        img.alt = '';
+        img.loading = 'lazy';
+        item.appendChild(img);
+      }
       var remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = '×';
-      remove.setAttribute('aria-label', t('projects.delete'));
+      remove.setAttribute('aria-label', t('projects.confirmImageDelete'));
       remove.addEventListener('click', function () { removeProjectImage(image); });
+      item.appendChild(remove);
+      wrap.appendChild(item);
+    });
+    pendingProjectImages.forEach(function (file, index) {
+      var item = document.createElement('div');
+      item.className = 'thumb pending';
+      var img = document.createElement('img');
+      img.src = pendingProjectImageUrls[index];
+      img.alt = file.name;
       item.appendChild(img);
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', (lang === 'ar' ? 'إزالة ' : 'Remove ') + file.name);
+      remove.addEventListener('click', function () {
+        URL.revokeObjectURL(pendingProjectImageUrls[index]);
+        pendingProjectImages.splice(index, 1);
+        pendingProjectImageUrls.splice(index, 1);
+        renderEditingImages();
+      });
       item.appendChild(remove);
       wrap.appendChild(item);
     });
   }
 
   async function removeProjectImage(image) {
+    if (!window.confirm(t('projects.confirmImageDelete'))) return;
     try {
-      await media.removeFile('projects', image.image_path);
       var { error } = await db.from('project_images').delete().eq('id', image.id);
       if (error) throw error;
+      await media.removeFile('projects', image.image_path);
       editingImages = editingImages.filter(function (x) { return x.id !== image.id; });
       renderEditingImages();
     } catch (err) {
@@ -1150,14 +1348,14 @@
   async function deleteProject(project) {
     if (!window.confirm(t('projects.confirmDelete'))) return;
     try {
-      var { data: images } = await db.from('project_images').select('image_path').eq('project_id', project.id);
-      (images || []).forEach(function (img) {
-        if (img.image_path) media.removeFile('projects', img.image_path);
-      });
-      if (project.cover_image_path) media.removeFile('projects', project.cover_image_path);
-
+      var imageResult = await db.from('project_images').select('image_path').eq('project_id', project.id);
+      if (imageResult.error) throw imageResult.error;
       var { error } = await db.from('projects').delete().eq('id', project.id);
       if (error) throw error;
+      for (var i = 0; i < (imageResult.data || []).length; i++) {
+        if (imageResult.data[i].image_path) await media.removeFile('projects', imageResult.data[i].image_path);
+      }
+      if (project.cover_image_path) await media.removeFile('projects', project.cover_image_path);
       setMessage('projectMessage', t('projects.deleted'), false);
       await loadProjects();
       await loadOverview();
@@ -1176,6 +1374,11 @@
     var id = form.elements['id'].value;
     var slug = slugify(form.elements['slug'].value) || slugify(form.elements['title_en'].value);
 
+    var createdProject = false;
+    var completed = false;
+    var uploadedCover = null;
+    var coverPersisted = false;
+    var uploadedImages = [];
     var payload = {
       slug: slug,
       title_en: form.elements['title_en'].value.trim(),
@@ -1202,12 +1405,13 @@
         var inserted = await db.from('projects').insert(payload).select('id').single();
         if (inserted.error) throw inserted.error;
         id = inserted.data.id;
+        createdProject = true;
       }
 
       var coverFile = $('#projectCover').files[0];
       if (coverFile) {
         var current = projects.find(function (p) { return p.id === id; });
-        var uploaded = await media.uploadFile({
+        uploadedCover = await media.uploadFile({
           bucket: 'projects',
           folder: 'projects/' + id,
           file: coverFile,
@@ -1216,16 +1420,17 @@
           quality: 0.9
         });
         var update = await db.from('projects').update({
-          cover_image_url: uploaded.url,
-          cover_image_path: uploaded.path
+          cover_image_url: '',
+          cover_image_path: uploadedCover.path
         }).eq('id', id);
         if (update.error) throw update.error;
-        if (current && current.cover_image_path && current.cover_image_path !== uploaded.path) {
+        coverPersisted = true;
+        if (current && current.cover_image_path && current.cover_image_path !== uploadedCover.path) {
           await media.removeFile('projects', current.cover_image_path);
         }
       }
 
-      var files = Array.prototype.slice.call($('#projectImages').files || []);
+      var files = pendingProjectImages.slice();
       for (var i = 0; i < files.length; i++) {
         var file = files[i];
         var result = await media.uploadFile({
@@ -1236,20 +1441,41 @@
           maxDim: 1600,
           quality: 0.9
         });
+        var uploadRecord = { upload: result, persisted: false };
+        uploadedImages.push(uploadRecord);
         var row = await db.from('project_images').insert({
           project_id: id,
-          image_url: result.url,
+          image_url: '',
           image_path: result.path,
           sort_order: editingImages.length + i
         });
         if (row.error) throw row.error;
+        uploadRecord.persisted = true;
       }
 
+      completed = true;
       setMessage('projectMessage', t('projects.saved'), false);
       resetProjectForm();
       await loadProjects();
       await loadOverview();
     } catch (err) {
+      /* A failed create is rolled back so an incomplete project is not left
+       * behind. For an existing project, only unreferenced new uploads are
+       * removed; successfully persisted replacements stay in place. */
+      if (createdProject && !completed) {
+        var rolledBack = await deleteCreatedRow('projects', id);
+        if (rolledBack) {
+          if (uploadedCover) await media.removeFile('projects', uploadedCover.path);
+          for (var j = 0; j < uploadedImages.length; j++) {
+            await media.removeFile('projects', uploadedImages[j].upload.path);
+          }
+        }
+      } else {
+        if (uploadedCover && !coverPersisted) await media.removeFile('projects', uploadedCover.path);
+        for (var k = 0; k < uploadedImages.length; k++) {
+          if (!uploadedImages[k].persisted) await media.removeFile('projects', uploadedImages[k].upload.path);
+        }
+      }
       setMessage('projectMessage', errorText(err), true);
     }
     if (submit) submit.disabled = false;
@@ -1312,6 +1538,9 @@
         .order('created_at', { ascending: false });
       if (error) throw error;
       certificates = data || [];
+      if (certificates.length && media) {
+        certificates = await media.hydrate(certificates, 'certificates', [['file_path', 'file_url']]);
+      }
       renderCertificates();
     } catch (err) {
       console.warn('Certificates could not be loaded.', err);
@@ -1342,6 +1571,8 @@
     form.elements['issuer_en'].value = row.issuer_en || '';
     form.elements['issuer_ar'].value = row.issuer_ar || '';
     form.elements['issue_date'].value = row.issue_date || '';
+    form.elements['date_label_en'].value = row.date_label_en || '';
+    form.elements['date_label_ar'].value = row.date_label_ar || '';
     form.elements['category'].value = row.category || '';
     form.elements['credential_id'].value = row.credential_id || '';
     form.elements['verify_url'].value = row.verify_url || '';
@@ -1353,7 +1584,11 @@
     var file = $('#certificateFile');
     file.value = '';
     var preview = $('#certificatePreview');
-    if (preview) preview.hidden = true;
+    var currentImage = row.file_type && row.file_type.indexOf('image/') === 0 && row.file_url;
+    if (preview) {
+      preview.hidden = !currentImage;
+      if (currentImage) preview.src = row.file_url;
+    }
     var name = $('#certificateFileName');
     if (name) name.textContent = t('certificates.file.none');
     var current = $('#certificateCurrentFile');
@@ -1381,9 +1616,9 @@
   async function deleteCertificate(row) {
     if (!window.confirm(t('certificates.confirmDelete'))) return;
     try {
-      if (row.file_path) await media.removeFile('certificates', row.file_path);
       var { error } = await db.from('certificates').delete().eq('id', row.id);
       if (error) throw error;
+      if (row.file_path) await media.removeFile('certificates', row.file_path);
       setMessage('certificateMessage', t('certificates.deleted'), false);
       await loadCertificates();
       await loadOverview();
@@ -1398,23 +1633,23 @@
     var submit = form.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
     setMessage('certificateMessage', '', false);
-
     var id = form.elements['id'].value;
+    var current = id ? certificates.find(function (row) { return row.id === id; }) : null;
     var payload = {
-      title_en: form.elements['title_en'].value.trim(),
-      title_ar: form.elements['title_ar'].value.trim(),
-      issuer_en: form.elements['issuer_en'].value.trim(),
-      issuer_ar: form.elements['issuer_ar'].value.trim(),
+      title_en: form.elements['title_en'].value.trim(), title_ar: form.elements['title_ar'].value.trim(),
+      issuer_en: form.elements['issuer_en'].value.trim(), issuer_ar: form.elements['issuer_ar'].value.trim(),
       issue_date: toDate(form.elements['issue_date'].value),
-      category: form.elements['category'].value.trim(),
-      credential_id: form.elements['credential_id'].value.trim(),
-      verify_url: form.elements['verify_url'].value.trim(),
-      summary_en: form.elements['summary_en'].value.trim(),
-      summary_ar: form.elements['summary_ar'].value.trim(),
+      date_label_en: form.elements['date_label_en'].value.trim(),
+      date_label_ar: form.elements['date_label_ar'].value.trim(), category: form.elements['category'].value.trim(),
+      credential_id: form.elements['credential_id'].value.trim(), verify_url: form.elements['verify_url'].value.trim(),
+      summary_en: form.elements['summary_en'].value.trim(), summary_ar: form.elements['summary_ar'].value.trim(),
       sort_order: parseInt(form.elements['sort_order'].value, 10) || 0,
       is_published: form.elements['is_published'].checked
     };
-
+    var uploadedFile = null;
+    var filePersisted = false;
+    var createdCertificate = false;
+    var completed = false;
     try {
       if (id) {
         var { error } = await db.from('certificates').update(payload).eq('id', id);
@@ -1423,33 +1658,33 @@
         var inserted = await db.from('certificates').insert(payload).select('id').single();
         if (inserted.error) throw inserted.error;
         id = inserted.data.id;
+        createdCertificate = true;
       }
-
       var file = $('#certificateFile').files[0];
       if (file) {
-        var result = await media.uploadFile({
-          bucket: 'certificates',
-          folder: 'certificates/' + id,
-          file: file,
-          optimize: file.type.indexOf('image/') === 0,
-          maxDim: 1600,
-          quality: 0.9
+        uploadedFile = await media.uploadFile({
+          bucket: 'certificates', folder: 'certificates/' + id, file: file,
+          optimize: file.type.indexOf('image/') === 0, maxDim: 1600, quality: 0.9
         });
         var update = await db.from('certificates').update({
-          file_url: result.url,
-          file_path: result.path,
-          file_name: media.safeName(file.name),
-          file_type: file.type,
-          file_size: file.size
+          file_url: '', file_path: uploadedFile.path,
+          file_name: media.safeName(file.name), file_type: uploadedFile.contentType || file.type,
+          file_size: uploadedFile.size || file.size
         }).eq('id', id);
         if (update.error) throw update.error;
+        filePersisted = true;
+        if (current && current.file_path && current.file_path !== uploadedFile.path) {
+          await media.removeFile('certificates', current.file_path);
+        }
       }
-
+      completed = true;
       setMessage('certificateMessage', t('certificates.saved'), false);
       resetCertificateForm();
       await loadCertificates();
       await loadOverview();
     } catch (err) {
+      if (createdCertificate && !completed) await deleteCreatedRow('certificates', id);
+      if (uploadedFile && !filePersisted) await media.removeFile('certificates', uploadedFile.path);
       setMessage('certificateMessage', errorText(err), true);
     }
     if (submit) submit.disabled = false;
@@ -1471,6 +1706,9 @@
       var { data, error } = await db.from('resumes').select('*').order('language', { ascending: true });
       if (error) throw error;
       resumes = data || [];
+      if (resumes.length && media) {
+        resumes = await media.hydrate(resumes, 'resumes', [['file_path', 'file_url']]);
+      }
       renderResumes();
     } catch (err) {
       console.warn('CV files could not be loaded.', err);
@@ -1489,35 +1727,25 @@
     resumes.forEach(function (row) {
       var item = document.createElement('div');
       item.className = 'record';
-
       var body = document.createElement('div');
       body.className = 'record-body';
       var title = document.createElement('strong');
       title.textContent = t('resumes.lang.' + (row.language || 'en'));
       var sub = document.createElement('span');
-      sub.textContent = row.file_name || row.file_url || '';
+      sub.textContent = [row.file_name, formatBytes(row.file_size), formatAdminDate(row.updated_at)].filter(Boolean).join(' · ');
       body.appendChild(title);
       body.appendChild(sub);
       item.appendChild(body);
-
       var open = document.createElement('button');
-      open.type = 'button';
-      open.className = 'secondary';
+      open.type = 'button'; open.className = 'secondary';
       open.textContent = lang === 'ar' ? 'فتح' : 'Open';
-      if (row.file_url) {
-        open.addEventListener('click', function () { window.open(row.file_url, '_blank', 'noopener'); });
-      } else {
-        open.disabled = true;
-      }
+      if (row.file_url) open.addEventListener('click', function () { window.open(row.file_url, '_blank', 'noopener'); });
+      else open.disabled = true;
       item.appendChild(open);
-
       var del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'danger';
-      del.textContent = t('resumes.delete');
+      del.type = 'button'; del.className = 'danger'; del.textContent = t('resumes.delete');
       del.addEventListener('click', function () { deleteResume(row); });
       item.appendChild(del);
-
       wrap.appendChild(item);
     });
   }
@@ -1526,51 +1754,38 @@
     event.preventDefault();
     var form = event.target;
     var submit = form.querySelector('button[type="submit"]');
-    var input = $('#resumeFile');
-    var file = input.files[0];
+    var file = $('#resumeFile').files[0];
     if (!file) {
-      setMessage('resumeMessage', t('msg.notImage'), true);
+      setMessage('resumeMessage', t('msg.notPdf'), true);
       return;
     }
     if (submit) submit.disabled = true;
     setMessage('resumeMessage', '', false);
-
     var language = form.elements['language'].value;
+    var uploaded = null;
+    var persisted = false;
     try {
-      var result = await media.uploadFile({
-        bucket: 'resumes',
-        folder: 'resumes/' + language,
-        file: file,
-        optimize: false
-      });
-
+      uploaded = await media.uploadFile({ bucket: 'resumes', folder: 'resumes/' + language, file: file, optimize: false });
       var payload = {
-        language: language,
-        file_url: result.url,
-        file_path: result.path,
-        file_name: media.safeName(file.name),
-        file_type: file.type || 'application/pdf',
-        file_size: file.size
+        language: language, file_url: '', file_path: uploaded.path,
+        file_name: media.safeName(file.name), file_type: uploaded.contentType || 'application/pdf', file_size: file.size
       };
-
-      // One CV per language: replace the previous version instead of duplicating.
       var existing = resumes.find(function (row) { return row.language === language; });
       if (existing) {
         var update = await db.from('resumes').update(payload).eq('id', existing.id);
         if (update.error) throw update.error;
-        if (existing.file_path && existing.file_path !== result.path) {
-          await media.removeFile('resumes', existing.file_path);
-        }
       } else {
         var insert = await db.from('resumes').insert(payload);
         if (insert.error) throw insert.error;
       }
-
+      persisted = true;
+      if (existing && existing.file_path && existing.file_path !== uploaded.path) await media.removeFile('resumes', existing.file_path);
       setMessage('resumeMessage', t('resumes.saved'), false);
       form.reset();
       await loadResumes();
       await loadOverview();
     } catch (err) {
+      if (uploaded && !persisted) await media.removeFile('resumes', uploaded.path);
       setMessage('resumeMessage', errorText(err), true);
     }
     if (submit) submit.disabled = false;
@@ -1579,9 +1794,9 @@
   async function deleteResume(row) {
     if (!window.confirm(t('resumes.confirmDelete'))) return;
     try {
-      if (row.file_path) await media.removeFile('resumes', row.file_path);
       var { error } = await db.from('resumes').delete().eq('id', row.id);
       if (error) throw error;
+      if (row.file_path) await media.removeFile('resumes', row.file_path);
       setMessage('resumeMessage', t('resumes.deleted'), false);
       await loadResumes();
       await loadOverview();
@@ -1809,6 +2024,8 @@
     form.elements['location_ar'].value = row.location_ar || '';
     form.elements['start_date'].value = row.start_date || '';
     form.elements['end_date'].value = row.end_date || '';
+    form.elements['date_label_en'].value = row.date_label_en || '';
+    form.elements['date_label_ar'].value = row.date_label_ar || '';
     form.elements['is_current'].checked = !!row.is_current;
     form.elements['description_en'].value = row.description_en || '';
     form.elements['description_ar'].value = row.description_ar || '';
@@ -1860,6 +2077,8 @@
       location_ar: form.elements['location_ar'].value.trim(),
       start_date: toDate(form.elements['start_date'].value),
       end_date: form.elements['is_current'].checked ? null : toDate(form.elements['end_date'].value),
+      date_label_en: form.elements['date_label_en'].value.trim(),
+      date_label_ar: form.elements['date_label_ar'].value.trim(),
       is_current: form.elements['is_current'].checked,
       description_en: form.elements['description_en'].value.trim(),
       description_ar: form.elements['description_ar'].value.trim(),
@@ -2024,12 +2243,81 @@
 
   function articleForm() { return $('#articleForm'); }
 
+  var articlePreviewObjectUrl = '';
+
+  function hideArticlePreview() {
+    var preview = $('#articlePreview');
+    if (preview) preview.hidden = true;
+    if (articlePreviewObjectUrl) {
+      URL.revokeObjectURL(articlePreviewObjectUrl);
+      articlePreviewObjectUrl = '';
+    }
+  }
+
   function resetArticleForm() {
     var form = articleForm();
     form.reset();
     form.elements['id'].value = '';
     form.elements['sort_order'].value = '0';
     form.elements['is_published'].checked = false;
+    var coverPreview = $('#articleCoverPreview');
+    if (coverPreview) coverPreview.hidden = true;
+    var name = $('#articleCoverName');
+    if (name) name.textContent = t('articles.cover.none');
+    hideArticlePreview();
+  }
+
+  function renderArticlePreview() {
+    var form = articleForm();
+    var preview = $('#articlePreview');
+    if (!form || !preview) return;
+    var value = function (name) {
+      var field = form.elements[name];
+      return field ? field.value.trim() : '';
+    };
+    var l = lang;
+    var title = value(l === 'ar' ? 'title_ar' : 'title_en') || value('title_en') || value('title_ar');
+    var excerpt = value(l === 'ar' ? 'excerpt_ar' : 'excerpt_en') || value('excerpt_en') || value('excerpt_ar');
+    var category = value(l === 'ar' ? 'category_ar' : 'category_en') || value('category_en') || value('category_ar');
+    var body = value(l === 'ar' ? 'content_ar' : 'content_en') || value('content_en') || value('content_ar');
+    preview.replaceChildren();
+    var heading = document.createElement('h2');
+    heading.textContent = t('articles.preview.title');
+    preview.appendChild(heading);
+    var article = document.createElement('article');
+    if (category) article.appendChild(Object.assign(document.createElement('span'), { className: 'chip', textContent: category }));
+    var articleTitle = document.createElement('h3');
+    articleTitle.textContent = title || t('articles.preview.title');
+    article.appendChild(articleTitle);
+    if (excerpt) {
+      var summary = document.createElement('p');
+      summary.className = 'section-lead';
+      summary.textContent = excerpt;
+      article.appendChild(summary);
+    }
+    body.split(/\n+/).map(function (line) { return line.trim(); }).filter(Boolean).forEach(function (line) {
+      var paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      article.appendChild(paragraph);
+    });
+    var file = $('#articleCover').files[0];
+    var id = value('id');
+    var current = id ? articles.find(function (row) { return row.id === id; }) : null;
+    var coverUrl = current && current.cover_url ? current.cover_url : '';
+    if (file) {
+      if (articlePreviewObjectUrl) URL.revokeObjectURL(articlePreviewObjectUrl);
+      articlePreviewObjectUrl = URL.createObjectURL(file);
+      coverUrl = articlePreviewObjectUrl;
+    }
+    if (coverUrl) {
+      var image = document.createElement('img');
+      image.src = coverUrl;
+      image.alt = title;
+      image.className = 'project-cover article-cover';
+      article.appendChild(image);
+    }
+    preview.appendChild(article);
+    preview.hidden = false;
   }
 
   function bindArticleForm() {
@@ -2040,9 +2328,23 @@
     if (cover) cover.addEventListener('change', function () {
       var name = $('#articleCoverName');
       var file = cover.files[0];
-      if (name) name.textContent = file ? file.name : '';
+      if (name) name.textContent = file ? file.name : t('articles.cover.none');
+      var preview = $('#articleCoverPreview');
+      if (!preview) return;
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+      } else {
+        preview.hidden = true;
+      }
     });
 
+    var previewButton = $('#articlePreviewButton');
+    if (previewButton) previewButton.addEventListener('click', function () {
+      renderArticlePreview();
+      var preview = $('#articlePreview');
+      if (preview) preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     var reset = $('#articleReset');
     if (reset) reset.addEventListener('click', function () {
       resetArticleForm();
@@ -2060,6 +2362,9 @@
         .order('created_at', { ascending: false });
       if (error) throw error;
       articles = data || [];
+      if (articles.length && media) {
+        articles = await media.hydrate(articles, 'articles', [['cover_path', 'cover_url']]);
+      }
       renderArticles();
     } catch (err) {
       console.warn('Articles could not be loaded.', err);
@@ -2107,7 +2412,13 @@
     var cover = $('#articleCover');
     cover.value = '';
     var name = $('#articleCoverName');
-    if (name) name.textContent = '';
+    if (name) name.textContent = row.cover_path ? (lang === 'ar' ? 'الغلاف الحالي' : 'Current cover') : t('articles.cover.none');
+    var coverPreview = $('#articleCoverPreview');
+    if (coverPreview) {
+      coverPreview.hidden = !row.cover_url;
+      if (row.cover_url) coverPreview.src = row.cover_url;
+    }
+    hideArticlePreview();
     activateTab('articles');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2129,9 +2440,9 @@
   async function deleteArticle(row) {
     if (!window.confirm(t('articles.confirmDelete'))) return;
     try {
-      if (row.cover_path) await media.removeFile('articles', row.cover_path);
       var { error } = await db.from('articles').delete().eq('id', row.id);
       if (error) throw error;
+      if (row.cover_path) await media.removeFile('articles', row.cover_path);
       setMessage('articleMessage', t('articles.deleted'), false);
       await loadArticles();
       await loadOverview();
@@ -2146,32 +2457,27 @@
     var submit = form.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
     setMessage('articleMessage', '', false);
-
     var id = form.elements['id'].value;
+    var current = id ? articles.find(function (row) { return row.id === id; }) : null;
     var published = form.elements['is_published'].checked;
     var publishedAt = form.elements['published_at'].value;
-
     var payload = {
       slug: slugify(form.elements['slug'].value) || slugify(form.elements['title_en'].value),
-      title_en: form.elements['title_en'].value.trim(),
-      title_ar: form.elements['title_ar'].value.trim(),
-      category_key: form.elements['category_key'].value.trim(),
-      category_en: form.elements['category_en'].value.trim(),
-      category_ar: form.elements['category_ar'].value.trim(),
-      excerpt_en: form.elements['excerpt_en'].value.trim(),
-      excerpt_ar: form.elements['excerpt_ar'].value.trim(),
-      content_en: form.elements['content_en'].value.trim(),
-      content_ar: form.elements['content_ar'].value.trim(),
-      tags: csv(form.elements['tags'].value),
+      title_en: form.elements['title_en'].value.trim(), title_ar: form.elements['title_ar'].value.trim(),
+      category_key: form.elements['category_key'].value.trim(), category_en: form.elements['category_en'].value.trim(),
+      category_ar: form.elements['category_ar'].value.trim(), excerpt_en: form.elements['excerpt_en'].value.trim(),
+      excerpt_ar: form.elements['excerpt_ar'].value.trim(), content_en: form.elements['content_en'].value.trim(),
+      content_ar: form.elements['content_ar'].value.trim(), tags: csv(form.elements['tags'].value),
       published_at: published ? (publishedAt || new Date().toISOString().slice(0, 10)) : null,
-      sort_order: parseInt(form.elements['sort_order'].value, 10) || 0,
-      is_published: published,
-      meta_title_en: form.elements['meta_title_en'].value.trim(),
-      meta_title_ar: form.elements['meta_title_ar'].value.trim(),
+      sort_order: parseInt(form.elements['sort_order'].value, 10) || 0, is_published: published,
+      meta_title_en: form.elements['meta_title_en'].value.trim(), meta_title_ar: form.elements['meta_title_ar'].value.trim(),
       meta_description_en: form.elements['meta_description_en'].value.trim(),
       meta_description_ar: form.elements['meta_description_ar'].value.trim()
     };
-
+    var uploadedCover = null;
+    var coverPersisted = false;
+    var createdArticle = false;
+    var completed = false;
     try {
       if (id) {
         var { error } = await db.from('articles').update(payload).eq('id', id);
@@ -2180,30 +2486,27 @@
         var inserted = await db.from('articles').insert(payload).select('id').single();
         if (inserted.error) throw inserted.error;
         id = inserted.data.id;
+        createdArticle = true;
       }
-
       var file = $('#articleCover').files[0];
       if (file) {
-        var result = await media.uploadFile({
-          bucket: 'articles',
-          folder: 'articles/' + id,
-          file: file,
-          optimize: true,
-          maxDim: 1600,
-          quality: 0.9
+        uploadedCover = await media.uploadFile({
+          bucket: 'articles', folder: 'articles/' + id, file: file,
+          optimize: true, maxDim: 1600, quality: 0.9
         });
-        var update = await db.from('articles').update({
-          cover_url: result.url,
-          cover_path: result.path
-        }).eq('id', id);
+        var update = await db.from('articles').update({ cover_url: '', cover_path: uploadedCover.path }).eq('id', id);
         if (update.error) throw update.error;
+        coverPersisted = true;
+        if (current && current.cover_path && current.cover_path !== uploadedCover.path) await media.removeFile('articles', current.cover_path);
       }
-
+      completed = true;
       setMessage('articleMessage', t('articles.saved'), false);
       resetArticleForm();
       await loadArticles();
       await loadOverview();
     } catch (err) {
+      if (createdArticle && !completed) await deleteCreatedRow('articles', id);
+      if (uploadedCover && !coverPersisted) await media.removeFile('articles', uploadedCover.path);
       setMessage('articleMessage', errorText(err), true);
     }
     if (submit) submit.disabled = false;
@@ -2226,8 +2529,15 @@
       if (error) throw error;
       if (!data) return;
       var form = settingsForm();
-      ['site_title', 'site_description', 'contact_email'].forEach(function (name) {
-        if (form.elements[name]) form.elements[name].value = data[name] || '';
+      var values = {
+        site_title_en: data.site_title_en || data.site_title || '',
+        site_title_ar: data.site_title_ar || data.site_title || '',
+        site_description_en: data.site_description_en || data.site_description || '',
+        site_description_ar: data.site_description_ar || data.site_description || '',
+        contact_email: data.contact_email || ''
+      };
+      Object.keys(values).forEach(function (name) {
+        if (form.elements[name]) form.elements[name].value = values[name];
       });
     } catch (err) {
       console.warn('Site settings could not be loaded.', err);
@@ -2242,10 +2552,15 @@
     setMessage('settingsMessage', '', false);
 
     var payload = {
-      site_title: form.elements['site_title'].value.trim(),
-      site_description: form.elements['site_description'].value.trim(),
+      site_title_en: form.elements['site_title_en'].value.trim(),
+      site_title_ar: form.elements['site_title_ar'].value.trim(),
+      site_description_en: form.elements['site_description_en'].value.trim(),
+      site_description_ar: form.elements['site_description_ar'].value.trim(),
       contact_email: form.elements['contact_email'].value.trim()
     };
+    /* Retain the original columns for older clients and external backups. */
+    payload.site_title = payload.site_title_en;
+    payload.site_description = payload.site_description_en;
 
     try {
       var { error } = await db.from('site_settings').update(payload).eq('id', true);

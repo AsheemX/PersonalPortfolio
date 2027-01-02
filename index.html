@@ -8,8 +8,8 @@
 <meta property="og:title" content="Asheem Malek — Software Engineer & Programming Instructor">
 <meta property="og:description" content="Portfolio, projects, teaching experience, and technical skills of Asheem Malek.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/images/profile-photo.jpg">
-<link rel="canonical" href="https://your-domain-here.com/index.html">
+<meta property="og:image" content="https://asheemx.github.io/PersonalPortfolio/assets/images/profile-photo.jpg">
+<link rel="canonical" href="https://asheemx.github.io/PersonalPortfolio/">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +19,12 @@
 <link rel="stylesheet" href="assets/css/themes.css">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/responsive.css">
+<meta property="og:url" content="https://asheemx.github.io/PersonalPortfolio/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Asheem Malek — Software Engineer & Programming Instructor">
+<meta name="twitter:description" content="Portfolio of Asheem Malek, a Software Engineer and Programming Instructor specializing in full-stack development, applied machine learning, and programming education.">
+<meta name="twitter:image" content="https://asheemx.github.io/PersonalPortfolio/assets/images/profile-photo.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","name":"Asheem Malek","url":"https://asheemx.github.io/PersonalPortfolio/","image":"https://asheemx.github.io/PersonalPortfolio/assets/images/profile-photo.jpg","sameAs":["https://github.com/AsheemX","https://www.linkedin.com/in/asheem-malek-b339a9268"]},{"@type":"WebSite","name":"Asheem Malek","url":"https://asheemx.github.io/PersonalPortfolio/"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="skip.content">Skip to content</a>
@@ -70,6 +76,7 @@
           <a href="projects.html" class="btn btn-accent" data-i18n="hero.cta1">Explore My Work</a>
           <a id="cvDownload" href="assets/documents/Asheem-Malek-CV.pdf" class="btn btn-outline" data-i18n="hero.cta2">Download CV</a>
         </div>
+        <p id="cvStatus" class="form-note" role="status" hidden></p>
         <div class="hero-links">
           <a id="heroLinkedin" href="https://www.linkedin.com/in/asheem-malek-b339a9268" aria-label="LinkedIn" target="_blank" rel="noopener">in</a>
           <a id="heroGithub" href="https://github.com/AsheemX" aria-label="GitHub" target="_blank" rel="noopener">GH</a>
@@ -96,7 +103,7 @@
 
   <section class="section container" id="about-preview">
     <h2 data-i18n="intro.heading">A bit about me</h2>
-    <p class="section-lead" data-i18n="intro.text">I'm a Software Engineer and Programming Instructor with a Bachelor's degree in Information Technology from Al-Janad University for Science and Technology, graduating with Honours in 2024. Alongside development work, I teach and mentor students in programming and applied computer skills, and train learners through structured programming and ICDL courses.</p>
+    <p class="section-lead" data-i18n="intro.text">I'm an Information Technology engineer and university Teaching Assistant, graduated from Al-Janad University for Science and Technology with Honours (GPA 91.37%). My work spans software, web, and mobile development, databases, and applied projects in artificial intelligence and digital image processing, alongside teaching and ICDL training.</p>
     <a href="about.html" class="link-more" data-i18n="intro.more">More about me</a>
   </section>
 
@@ -106,19 +113,19 @@
       <div class="highlight-grid">
         <div class="highlight-card">
           <h3 data-i18n="highlights.teach.title">Teaching & mentoring</h3>
-          <p data-i18n="highlights.teach.text">Teaching assistant supporting C++, digital image processing, and applied computer skills courses at Al-Janad University.</p>
+          <p data-i18n="highlights.teach.text">Teaching Assistant at Al-Janad University and the National University – Taiz Branch, supporting C++, Python, Digital Image Processing, and Data Mining.</p>
         </div>
         <div class="highlight-card">
           <h3 data-i18n="highlights.dev.title">Software development</h3>
-          <p data-i18n="highlights.dev.text">Building full-stack and applied machine-learning projects, from e-commerce platforms to security-focused tools.</p>
+          <p data-i18n="highlights.dev.text">Building full-stack and applied AI projects — including an LLM-based malicious URL detector reaching over 97% accuracy.</p>
         </div>
         <div class="highlight-card">
           <h3 data-i18n="highlights.honours.title">Academic distinction</h3>
-          <p data-i18n="highlights.honours.text">Graduated with Honours in Information Technology, Faculty of Engineering and Information Technology.</p>
+          <p data-i18n="highlights.honours.text">Graduated with Honours (GPA 91.37%) in Information Technology, Faculty of Engineering and Information Technology.</p>
         </div>
         <div class="highlight-card">
           <h3 data-i18n="highlights.training.title">Programming training</h3>
-          <p data-i18n="highlights.training.text">Delivering programming and computer-literacy training, including intensive ICDL groups.</p>
+          <p data-i18n="highlights.training.text">Delivering ICDL and computer-skills training at Al-Janad Center and the British Academic Institute.</p>
         </div>
       </div>
     </div>
@@ -145,7 +152,7 @@
         <h2 data-i18n="projects.heading">Featured projects</h2>
         <a href="projects.html" class="link-more" data-i18n="projects.viewAll">View all projects</a>
       </div>
-      <div class="project-grid">
+      <div class="project-grid" id="projectsPreviewGrid">
         <article class="project-card">
           <div class="placeholder-thumb"><span>NexaStore</span></div>
           <h3>NexaStore</h3>
@@ -154,8 +161,7 @@
             <span class="chip">PHP</span><span class="chip">MySQL</span><span class="chip">REST API</span><span class="chip">Flutter</span>
           </div>
           <div class="project-links">
-            <a href="#" class="link-more">GitHub</a>
-            <a href="#" class="link-more">Live demo</a>
+            <a href="https://github.com/AsheemX/E-CommerceStore" class="link-more" target="_blank" rel="noopener">GitHub</a>
           </div>
         </article>
         <article class="project-card">
@@ -165,9 +171,6 @@
           <div class="chip-row small">
             <span class="chip">Python</span><span class="chip">Machine Learning</span><span class="chip">NLP</span><span class="chip">LLMs</span>
           </div>
-          <div class="project-links">
-            <a href="#" class="link-more">GitHub</a>
-          </div>
         </article>
         <article class="project-card">
           <div class="placeholder-thumb"><span>Accounting System</span></div>
@@ -175,9 +178,6 @@
           <p data-i18n="projects.accounting.text">An integrated accounting system (in progress) built with Visual Basic and an Oracle database, designed to manage complex financial operations and ensure data integrity.</p>
           <div class="chip-row small">
             <span class="chip">Visual Basic</span><span class="chip">Oracle</span><span class="chip" data-i18n="projects.status.inProgress">In progress</span>
-          </div>
-          <div class="project-links">
-            <a href="#" class="link-more">GitHub</a>
           </div>
         </article>
       </div>
@@ -251,6 +251,9 @@
 <script src="assets/js/supabase/config.js"></script>
 <script src="assets/js/supabase/client.js"></script>
 <script src="assets/js/supabase/content.js"></script>
+<script src="assets/js/supabase/media.js"></script>
+<script src="assets/js/supabase/settings.js"></script>
+<script src="assets/js/supabase/projects.js"></script>
 <script src="assets/js/supabase/profile.js"></script>
 <script src="assets/js/supabase/resumes.js"></script>
 </body>

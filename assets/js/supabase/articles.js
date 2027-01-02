@@ -1,27 +1,33 @@
 /* Reads published articles from Supabase and normalises them to the shape the
- * existing blog/article templates already use. Returns null when Supabase is
- * not configured or the read fails, so the templates can fall back to
- * data/articles.json. */
+ * existing blog/article templates use. Returns null only when Supabase is not
+ * configured; a configured read failure is thrown so stale JSON is not shown. */
 (function () {
   function paragraphs(value) {
+    if (Array.isArray(value)) return value.map(function (line) { return String(line); }).filter(Boolean);
     return String(value || '')
       .split(/\n+/)
       .map(function (line) { return line.trim(); })
       .filter(Boolean);
   }
 
+  function pair(en, ar) { return { en: en || '', ar: ar || '' }; }
+
   function normalise(row) {
     return {
       id: row.slug,
       categoryKey: row.category_key || '',
-      category: { en: row.category_en || '', ar: row.category_ar || '' },
+      category: pair(row.category_en, row.category_ar),
       date: row.published_at || '',
-      readTime: { en: '', ar: '' },
-      title: { en: row.title_en || '', ar: row.title_ar || '' },
-      excerpt: { en: row.excerpt_en || '', ar: row.excerpt_ar || '' },
+      readTime: pair('', ''),
+      title: pair(row.title_en, row.title_ar),
+      excerpt: pair(row.excerpt_en, row.excerpt_ar),
       content: { en: paragraphs(row.content_en), ar: paragraphs(row.content_ar) },
       cover_url: row.cover_url || '',
-      tags: row.tags || []
+      cover_path: row.cover_path || '',
+      tags: row.tags || [],
+      metaTitle: pair(row.meta_title_en, row.meta_title_ar),
+      metaDescription: pair(row.meta_description_en, row.meta_description_ar),
+      sortOrder: row.sort_order || 0
     };
   }
 
@@ -33,14 +39,23 @@
         .from('articles')
         .select('*')
         .eq('is_published', true)
+        .order('sort_order', { ascending: true })
         .order('published_at', { ascending: false });
       if (error) throw error;
-      return (data || []).map(normalise);
+      var rows = data || [];
+      if (rows.length && window.portfolioMedia) {
+        rows = await window.portfolioMedia.hydrate(rows, 'articles', [['cover_path', 'cover_url']]);
+      }
+      return rows.map(normalise);
     } catch (err) {
       console.warn('Articles could not be loaded from Supabase.', err);
-      return null;
+      throw err;
     }
   }
 
-  window.portfolioArticles = { loadPublished: loadPublished };
+  window.portfolioArticles = {
+    loadPublished: loadPublished,
+    normalise: normalise,
+    paragraphs: paragraphs
+  };
 })();

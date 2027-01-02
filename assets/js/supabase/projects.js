@@ -1,107 +1,164 @@
-/* Public projects loader.
- * Renders published projects from Supabase into #projectsGrid. The static
- * cards already present in the page are kept as a fallback: if Supabase is not
- * configured, or there are no published projects, nothing is replaced. */
+/* Public projects loader for both the Projects page and the Home preview.
+ * Published rows and their gallery images are rendered with DOM APIs, so
+ * database text is never interpreted as HTML. */
 (function () {
-  var STATUS = {
-    en: { completed: 'Completed', in_progress: 'In progress' },
-    ar: { completed: 'مكتمل', in_progress: 'قيد التطوير' }
-  };
-  var CATEGORY = {
-    en: { web: 'Web', mobile: 'Mobile', ai: 'AI', desktop: 'Desktop', data: 'Data', other: 'Other' },
-    ar: { web: 'ويب', mobile: 'موبايل', ai: 'ذكاء اصطناعي', desktop: 'سطح المكتب', data: 'بيانات', other: 'أخرى' }
-  };
+  var projects = [];
+  var imagesByProject = {};
+  var loaded = false;
+  var requestSerial = 0;
 
-  function lang() {
-    return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  function c() { return window.portfolioContent; }
+  function lang() { return c() ? c().lang() : (document.documentElement.lang === 'ar' ? 'ar' : 'en'); }
+  function el(tag, className, text) { return c().el(tag, className, text); }
+  function pick(project, prefix, l) { return c().pick({ en: project[prefix + '_en'], ar: project[prefix + '_ar'] }, l); }
+  function url(value) { return c().safeUrl(value); }
+  function targets() {
+    return [
+      { node: document.getElementById('projectsGrid'), preview: false },
+      { node: document.getElementById('projectsPreviewGrid'), preview: true }
+    ].filter(function (target) { return !!target.node; });
   }
 
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = text;
-    return node;
+  function imageNode(src, alt, className) {
+    var safe = url(src);
+    if (!safe) return null;
+    var img = el('img', className || 'project-cover');
+    img.src = safe;
+    img.alt = alt || '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    return img;
   }
 
-  function pick(obj, lang) {
-    if (obj === null || obj === undefined) return '';
-    return lang === 'ar' ? (obj.ar || obj.en || '') : (obj.en || obj.ar || '');
-  }
-
-  function card(project, lang) {
+  function card(project, l, preview) {
     var article = el('article', 'project-card');
-
-    if (project.cover_image_url) {
-      var cover = el('img', 'project-cover');
-      cover.src = project.cover_image_url;
-      cover.alt = project.title_en || project.title_ar || 'Project image';
-      cover.loading = 'lazy';
-      article.appendChild(cover);
-    } else {
+    var title = pick(project, 'title', l) || project.slug || '';
+    article.id = 'project-' + String(project.slug || project.id).replace(/[^a-zA-Z0-9_-]/g, '-');
+    var cover = project.cover_image_url ? imageNode(project.cover_image_url, title) : null;
+    if (cover) article.appendChild(cover);
+    else {
       var thumb = el('div', 'placeholder-thumb');
-      thumb.appendChild(el('span', '', project.title_en || project.title_ar || 'Project'));
+      thumb.appendChild(el('span', '', title));
       article.appendChild(thumb);
     }
-
-    article.appendChild(el('h3', '', pick({ en: project.title_en, ar: project.title_ar }, lang)));
-
-    var summary = pick({ en: project.summary_en, ar: project.summary_ar }, lang)
-      || pick({ en: project.description_en, ar: project.description_ar }, lang);
+    article.appendChild(el('h3', '', title));
+    var summary = pick(project, 'summary', l) || pick(project, 'description', l);
     if (summary) article.appendChild(el('p', '', summary));
-
     var chips = el('div', 'chip-row small');
-    (project.technologies || []).forEach(function (tech) {
-      chips.appendChild(el('span', 'chip', tech));
-    });
-    var cat = CATEGORY[lang][project.category] || project.category;
-    if (cat) chips.appendChild(el('span', 'chip', cat));
-    var status = STATUS[lang][project.status] || '';
+    (project.technologies || []).forEach(function (tech) { chips.appendChild(el('span', 'chip', tech)); });
+    var category = c().projectCategory(project.category, l);
+    if (category) chips.appendChild(el('span', 'chip', category));
+    var status = c().status(project.status, l);
     if (status) chips.appendChild(el('span', 'chip', status));
-    article.appendChild(chips);
+    if (chips.childNodes.length) article.appendChild(chips);
+
+    var gallery = imagesByProject[project.id] || [];
+    var description = pick(project, 'description', l);
+    if (description || gallery.length) {
+      var details = el('details', 'project-details');
+      details.appendChild(el('summary', 'link-more', l === 'ar' ? 'تفاصيل المشروع' : 'Project details'));
+      if (description && description !== summary) details.appendChild(el('p', '', description));
+      if (gallery.length) {
+        var galleryWrap = el('div', 'project-gallery');
+        gallery.forEach(function (image, index) {
+          var galleryImage = imageNode(image.image_url, title + (l === 'ar' ? ' — صورة ' : ' — image ') + (index + 1), 'project-gallery-image');
+          if (galleryImage) galleryWrap.appendChild(galleryImage);
+        });
+        if (galleryWrap.childNodes.length) details.appendChild(galleryWrap);
+      }
+      article.appendChild(details);
+    }
 
     var links = el('div', 'project-links');
-    if (project.github_url) {
-      var gh = el('a', 'link-more', lang === 'ar' ? 'GitHub' : 'GitHub');
-      gh.href = project.github_url;
+    var github = url(project.github_url);
+    var demo = url(project.demo_url);
+    if (github) {
+      var gh = el('a', 'link-more', 'GitHub');
+      gh.href = github;
       gh.target = '_blank';
       gh.rel = 'noopener';
       links.appendChild(gh);
     }
-    if (project.demo_url) {
-      var demo = el('a', 'link-more', lang === 'ar' ? 'عرض مباشر' : 'Live demo');
-      demo.href = project.demo_url;
-      demo.target = '_blank';
-      demo.rel = 'noopener';
-      links.appendChild(demo);
+    if (demo) {
+      var live = el('a', 'link-more', l === 'ar' ? 'عرض مباشر' : 'Live demo');
+      live.href = demo;
+      live.target = '_blank';
+      live.rel = 'noopener';
+      links.appendChild(live);
+    }
+    if (preview && !links.childNodes.length) {
+      var more = el('a', 'link-more', l === 'ar' ? 'عرض المشروع' : 'View project');
+      more.href = 'projects.html#' + article.id;
+      links.appendChild(more);
     }
     if (links.childNodes.length) article.appendChild(links);
-
     return article;
   }
 
-  document.addEventListener('DOMContentLoaded', async function () {
-    var client = window.portfolioSupabase;
-    var grid = document.getElementById('projectsGrid');
-    if (!client || !grid) return;
+  function render() {
+    if (!loaded || !c()) return;
+    var l = lang();
+    targets().forEach(function (target) {
+      var rows = target.preview ? projects.slice(0, 3) : projects;
+      if (!rows.length) {
+        c().emptyState(target.node, l === 'ar' ? 'لا توجد مشاريع منشورة بعد.' : 'No published projects yet.');
+        return;
+      }
+      target.node.replaceChildren.apply(target.node, rows.map(function (project) { return card(project, l, target.preview); }));
+    });
+  }
 
+  async function load() {
+    var helper = c();
+    var visibleTargets = targets();
+    if (!helper || !window.portfolioSupabase || !visibleTargets.length) return;
+    var serial = ++requestSerial;
+    visibleTargets.forEach(function (target) { helper.setBusy(target.node, true); });
     try {
-      var { data: projects, error } = await client
-        .from('projects')
-        .select('*')
-        .eq('is_published', true)
-        .order('sort_order', { ascending: true })
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-
-      // Keep the static fallback when there is nothing published yet.
-      if (!projects || projects.length === 0) return;
-
-      var currentLang = lang();
-      grid.replaceChildren.apply(grid, projects.map(function (project) {
-        return card(project, currentLang);
-      }));
+      var result = await window.portfolioSupabase.from('projects').select('*').eq('is_published', true)
+        .order('sort_order', { ascending: true }).order('created_at', { ascending: false });
+      if (result.error) throw result.error;
+      var nextProjects = result.data || [];
+      if (nextProjects.length && window.portfolioMedia) {
+        nextProjects = await window.portfolioMedia.hydrate(nextProjects, 'projects', [['cover_image_path', 'cover_image_url']]);
+      }
+      var nextImages = {};
+      if (nextProjects.length) {
+        var ids = nextProjects.map(function (project) { return project.id; });
+        try {
+          var imageResult = await window.portfolioSupabase.from('project_images').select('*').in('project_id', ids)
+            .order('sort_order', { ascending: true });
+          if (imageResult.error) throw imageResult.error;
+          var imageRows = imageResult.data || [];
+          if (imageRows.length && window.portfolioMedia) {
+            imageRows = await window.portfolioMedia.hydrate(imageRows, 'projects', [['image_path', 'image_url']]);
+          }
+          imageRows.forEach(function (image) {
+            if (!nextImages[image.project_id]) nextImages[image.project_id] = [];
+            nextImages[image.project_id].push(image);
+          });
+        } catch (imageError) {
+          /* Galleries are optional; project cards must still render. */
+          console.warn('Project galleries could not be loaded.', imageError);
+        }
+      }
+      if (serial !== requestSerial) return;
+      projects = nextProjects;
+      imagesByProject = nextImages;
+      loaded = true;
+      render();
     } catch (err) {
+      if (serial !== requestSerial) return;
+      loaded = false;
+      visibleTargets.forEach(function (target) {
+        helper.errorState(target.node, helper.lang() === 'ar' ? 'تعذّر تحميل المشاريع. حاول مرة أخرى.' : 'Could not load projects. Please try again.', load, helper.lang() === 'ar' ? 'إعادة المحاولة' : 'Retry');
+      });
       console.warn('Projects could not be loaded from Supabase.', err);
+    } finally {
+      visibleTargets.forEach(function (target) { helper.setBusy(target.node, false); });
     }
-  });
+  }
+
+  document.addEventListener('DOMContentLoaded', load);
+  if (window.portfolioContent) window.portfolioContent.onLanguageChange(render);
 })();

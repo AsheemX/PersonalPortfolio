@@ -9,9 +9,13 @@
   async function getSession() {
     const client = db();
     if (!client) return null;
-    const { data, error } = await client.auth.getSession();
-    if (error || !data) return null;
-    return data.session;
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error || !data) return null;
+      return data.session;
+    } catch (err) {
+      return null;
+    }
   }
 
   async function getUser() {

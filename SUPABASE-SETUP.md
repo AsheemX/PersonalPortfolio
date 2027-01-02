@@ -46,14 +46,41 @@ values ('PASTE-YOUR-AUTH-USER-UUID-HERE');
 ```
 
 5. (Optional) run `supabase-seed.sql` to copy the real content currently in the
-   static site into Supabase (profile + the five projects). You can re-run it,
-   but it overwrites manual edits to the seeded rows.
+   static site into Supabase (profile, projects, education, experience, skills,
+   certificates, articles and site settings). It is an **initialization aid**:
+   rows that already exist are left untouched (fixed IDs / unique slugs), and
+   the profile and site-settings statements only fill fields that are still
+   empty. Do **not** re-run it after editing or deleting content — deleted rows
+   would be inserted again.
 6. In **Authentication → Settings**, disable public sign-ups if this project is
    only for your own administration. Do not create an admin account through a
    public registration form.
 
 The schema is idempotent. Re-running it is safe; policy statements are dropped
 and recreated.
+
+### Applying the schema to an existing Supabase project
+
+`create table if not exists` does not add new columns to tables that already
+exist, so the schema ends with an `alter table ... add column if not exists`
+section. Running the full file on an existing project therefore:
+
+- adds the missing columns (profile photo originals and timestamps,
+  experience/certificate date labels, resume timestamps and file metadata,
+  bilingual site settings, project image timestamps) without dropping data;
+- recreates the table RLS policies with the same names as the current ones;
+- replaces the Storage setup: the five buckets become **private**, the old
+  "Public read media" policy is removed, and published objects become readable
+  through `public.is_public_storage_object(...)`.
+
+The browser code uses signed URLs for Storage, so private buckets are expected.
+After applying it, open the public site and the admin dashboard and confirm that
+images, certificate files and CV downloads still appear. If any media disappears,
+check the browser console for signed-URL errors before changing bucket policies
+back to public — public buckets bypass object-level RLS.
+
+The seed is only needed for a new, empty project. A project that already contains
+projects or profile data should be managed through the dashboard instead.
 
 ---
 
@@ -135,7 +162,18 @@ or a section has no published records, the original content still shows.
 
 ---
 
-## 8. Current scope and next phases
+## 8. Current scope, verification and next phases
 
 All sections listed above are implemented. Contact messages intentionally remain
 a `mailto:` link. See `README.md` for the full project overview.
+
+Verification status at the time of writing:
+
+- The schema and seed were parsed as PostgreSQL and checked for column
+  consistency; they have **not** been executed against a live database.
+- The connected live project was inspected read-only (health, table columns,
+  RLS policies, buckets, and the existing profile/projects rows). No row,
+  policy, bucket or Auth setting was changed.
+- Live admin login, CRUD and file-upload flows still need a real browser test
+  after the schema is applied, together with a visitor check that unpublished
+  content and draft articles stay hidden.

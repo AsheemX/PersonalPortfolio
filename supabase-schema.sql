@@ -69,6 +69,9 @@ create table if not exists public.profiles (
   website_url text not null default '',
   photo_url text not null default '',
   photo_path text not null default '',
+  photo_original_url text not null default '',
+  photo_original_path text not null default '',
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 insert into public.profiles (id) values (true) on conflict (id) do nothing;
@@ -106,6 +109,8 @@ create table if not exists public.experiences (
   location_ar text not null default '',
   start_date date,
   end_date date,
+  date_label_en text not null default '',
+  date_label_ar text not null default '',
   is_current boolean not null default false,
   description_en text not null default '',
   description_ar text not null default '',
@@ -158,7 +163,8 @@ create table if not exists public.project_images (
   image_url text not null default '',
   image_path text not null default '',
   sort_order integer not null default 0,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 create index if not exists project_images_project_idx
   on public.project_images (project_id, sort_order);
@@ -170,6 +176,8 @@ create table if not exists public.certificates (
   issuer_en text not null default '',
   issuer_ar text not null default '',
   issue_date date,
+  date_label_en text not null default '',
+  date_label_ar text not null default '',
   summary_en text not null default '',
   summary_ar text not null default '',
   credential_id text not null default '',
@@ -195,6 +203,7 @@ create table if not exists public.resumes (
   file_name text not null default '',
   file_type text not null default '',
   file_size bigint not null default 0,
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (language)
 );
@@ -229,15 +238,45 @@ create table if not exists public.site_settings (
   id boolean primary key default true check (id = true),
   site_title text not null default '',
   site_description text not null default '',
+  site_title_en text not null default '',
+  site_title_ar text not null default '',
+  site_description_en text not null default '',
+  site_description_ar text not null default '',
   contact_email text not null default '',
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 insert into public.site_settings (id) values (true) on conflict (id) do nothing;
 
 -- Columns added after the first release (safe to re-run on existing projects).
+alter table public.profiles add column if not exists photo_original_url text not null default '';
+alter table public.profiles add column if not exists photo_original_path text not null default '';
+alter table public.profiles add column if not exists created_at timestamptz not null default now();
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
+alter table public.project_images add column if not exists updated_at timestamptz not null default now();
+alter table public.experiences add column if not exists date_label_en text not null default '';
+alter table public.experiences add column if not exists date_label_ar text not null default '';
+alter table public.certificates add column if not exists date_label_en text not null default '';
+alter table public.certificates add column if not exists date_label_ar text not null default '';
 alter table public.resumes add column if not exists file_type text not null default '';
 alter table public.resumes add column if not exists file_size bigint not null default 0;
+alter table public.resumes add column if not exists created_at timestamptz not null default now();
+alter table public.resumes add column if not exists updated_at timestamptz not null default now();
 alter table public.certificates add column if not exists file_size bigint not null default 0;
+alter table public.site_settings add column if not exists created_at timestamptz not null default now();
+alter table public.site_settings add column if not exists updated_at timestamptz not null default now();
+alter table public.site_settings add column if not exists site_title_en text not null default '';
+alter table public.site_settings add column if not exists site_title_ar text not null default '';
+alter table public.site_settings add column if not exists site_description_en text not null default '';
+alter table public.site_settings add column if not exists site_description_ar text not null default '';
+
+-- Indexes for the repeated public/admin queries.
+create index if not exists projects_published_order_idx on public.projects (is_published, sort_order);
+create index if not exists certificates_published_order_idx on public.certificates (is_published, sort_order);
+create index if not exists education_published_order_idx on public.education (is_published, sort_order);
+create index if not exists experiences_published_order_idx on public.experiences (is_published, sort_order);
+create index if not exists skills_published_order_idx on public.skills (is_published, sort_order);
+create index if not exists articles_published_date_idx on public.articles (is_published, published_at);
 
 -- ---------------------------------------------------------------------------
 -- 3. Automatic updated_at maintenance
@@ -250,7 +289,7 @@ do $$
 declare t text;
 begin
   foreach t in array array[
-    'profiles', 'education', 'experiences', 'skills', 'projects',
+    'profiles', 'education', 'experiences', 'skills', 'projects', 'project_images',
     'certificates', 'resumes', 'articles', 'site_settings'
   ] loop
     execute format('drop trigger if exists set_updated_at_on_%s on public.%s', t, t);
@@ -388,22 +427,66 @@ create policy "Admins manage site settings" on public.site_settings
 -- ---------------------------------------------------------------------------
 -- 5. Storage buckets and policies
 -- ---------------------------------------------------------------------------
+-- Private buckets are required: a public bucket bypasses object RLS for its
+-- public URL. The browser therefore uses short-lived signed URLs. This
+-- function checks the owning row's publication state instead of trusting a
+-- filename or a user-supplied URL.
+create or replace function public.is_public_storage_object(bucketid text, object_path text)
+returns boolean language sql stable security definer
+set search_path = public, storage
+as $$
+  select case bucketid
+    when 'profile' then exists (
+      select 1 from public.profiles where photo_path = object_path
+    )
+    when 'resumes' then exists (
+      select 1 from public.resumes where file_path = object_path
+    )
+    when 'projects' then exists (
+      select 1 from public.projects
+      where is_published = true and cover_image_path = object_path
+    ) or exists (
+      select 1 from public.project_images i
+      join public.projects p on p.id = i.project_id
+      where p.is_published = true and i.image_path = object_path
+    )
+    when 'certificates' then exists (
+      select 1 from public.certificates
+      where is_published = true and file_path = object_path
+    )
+    when 'articles' then exists (
+      select 1 from public.articles
+      where is_published = true and cover_path = object_path
+    )
+    else false
+  end;
+$$;
+
+revoke all on function public.is_public_storage_object(text, text) from public;
+grant execute on function public.is_public_storage_object(text, text) to anon, authenticated;
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
-  ('profile',      'profile',      true, 15728640, array['image/jpeg', 'image/png', 'image/webp']),
-  ('projects',     'projects',     true, 15728640, array['image/jpeg', 'image/png', 'image/webp']),
-  ('certificates', 'certificates', true, 15728640, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']),
-  ('resumes',      'resumes',      true, 15728640, array['application/pdf']),
-  ('articles',     'articles',     true, 15728640, array['image/jpeg', 'image/png', 'image/webp'])
+  ('profile',      'profile',      false, 15728640, array['image/jpeg', 'image/png', 'image/webp']),
+  ('projects',     'projects',     false, 15728640, array['image/jpeg', 'image/png', 'image/webp']),
+  ('certificates', 'certificates', false, 15728640, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']),
+  ('resumes',      'resumes',      false, 15728640, array['application/pdf']),
+  ('articles',     'articles',     false, 15728640, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update
   set public = excluded.public,
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Public read media" on storage.objects;
-create policy "Public read media" on storage.objects
+drop policy if exists "Public read published media" on storage.objects;
+create policy "Public read published media" on storage.objects
   for select to anon, authenticated
-  using (bucket_id in ('profile', 'projects', 'certificates', 'resumes', 'articles'));
+  using (public.is_public_storage_object(bucket_id, name));
+
+drop policy if exists "Admins read media" on storage.objects;
+create policy "Admins read media" on storage.objects
+  for select to authenticated
+  using (public.is_admin_bucket(bucket_id));
 
 drop policy if exists "Admins insert media" on storage.objects;
 create policy "Admins insert media" on storage.objects

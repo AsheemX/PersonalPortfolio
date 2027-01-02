@@ -74,6 +74,7 @@
               <article><strong id="statProjects">—</strong><span data-i18n-admin="stat.projects">المشاريع المنشورة</span></article>
               <article><strong id="statCertificates">—</strong><span data-i18n-admin="stat.certificates">الشهادات</span></article>
               <article><strong id="statArticles">—</strong><span data-i18n-admin="stat.articles">المقالات المنشورة</span></article>
+              <article><strong id="statDrafts">—</strong><span data-i18n-admin="stat.drafts">مسودات المقالات</span></article>
               <article><strong id="statResumes">—</strong><span data-i18n-admin="stat.resumes">نسخ السيرة الذاتية</span></article>
               <article><strong id="statEducation">—</strong><span data-i18n-admin="stat.education">المؤهلات التعليمية</span></article>
               <article><strong id="statExperience">—</strong><span data-i18n-admin="stat.experience">الخبرات</span></article>
@@ -83,6 +84,15 @@
               <strong data-i18n-admin="overview.notice.title">إعداد أول؟</strong>
               <p data-i18n-admin="overview.notice.text">اضبط Supabase ونفّذ <code>supabase-schema.sql</code> و<code>supabase-seed.sql</code> قبل استخدام إدارة المحتوى. راجع <code>SUPABASE-SETUP.md</code>.</p>
             </div>
+            <div class="quick-actions">
+              <button class="secondary" type="button" data-shortcut="projects" data-i18n-admin="tab.projects">المشاريع</button>
+              <button class="secondary" type="button" data-shortcut="certificates" data-i18n-admin="tab.certificates">الشهادات</button>
+              <button class="secondary" type="button" data-shortcut="articles" data-i18n-admin="tab.articles">المدونة</button>
+            </div>
+            <section class="recent-updates" aria-labelledby="recentTitle">
+              <h2 id="recentTitle" data-i18n-admin="overview.recent">آخر التحديثات</h2>
+              <div id="recentChanges" class="recent-list" aria-live="polite"></div>
+            </section>
           </section>
 
           <!-- Profile -->
@@ -187,6 +197,8 @@
                 <label><span data-i18n-admin="certificates.issuer_en">الجهة المانحة (إنجليزي)</span><input name="issuer_en"></label>
                 <label><span data-i18n-admin="certificates.issuer_ar">الجهة المانحة (عربي)</span><input name="issuer_ar"></label>
                 <label><span data-i18n-admin="certificates.issue_date">تاريخ الحصول عليها</span><input name="issue_date" type="date"></label>
+                <label><span data-i18n-admin="certificates.date_label_en">نص التاريخ للعرض (إنجليزي، اختياري)</span><input name="date_label_en" placeholder="December 2025"></label>
+                <label><span data-i18n-admin="certificates.date_label_ar">نص التاريخ للعرض (عربي، اختياري)</span><input name="date_label_ar" placeholder="ديسمبر 2025"></label>
                 <label><span data-i18n-admin="certificates.category">التصنيف</span><input name="category"></label>
                 <label><span data-i18n-admin="certificates.credential_id">رقم الشهادة</span><input name="credential_id"></label>
                 <label><span data-i18n-admin="certificates.verify_url">رابط التحقق</span><input name="verify_url" type="url"></label>
@@ -282,11 +294,13 @@
                 <label><span data-i18n-admin="experience.location_ar">الموقع (عربي)</span><input name="location_ar"></label>
                 <label><span data-i18n-admin="experience.start_date">تاريخ البداية</span><input name="start_date" type="date"></label>
                 <label><span data-i18n-admin="experience.end_date">تاريخ النهاية</span><input name="end_date" type="date"></label>
+                <label><span data-i18n-admin="experience.date_label_en">نص التاريخ للعرض (إنجليزي، اختياري)</span><input name="date_label_en" placeholder="2024 — Present"></label>
+                <label><span data-i18n-admin="experience.date_label_ar">نص التاريخ للعرض (عربي، اختياري)</span><input name="date_label_ar" placeholder="2024 — الآن"></label>
                 <label class="check"><input name="is_current" type="checkbox"><span data-i18n-admin="experience.is_current">خبرة حالية</span></label>
                 <label><span data-i18n-admin="experience.sort_order">ترتيب العرض</span><input name="sort_order" type="number" min="0" value="0"></label>
                 <label class="wide"><span data-i18n-admin="experience.description_en">المسؤوليات والمهام (إنجليزي، سطر لكل نقطة)</span><textarea name="description_en" rows="3"></textarea></label>
                 <label class="wide"><span data-i18n-admin="experience.description_ar">المسؤوليات والمهام (عربي، سطر لكل نقطة)</span><textarea name="description_ar" rows="3"></textarea></label>
-                <label class="wide"><span data-i18n-admin="experience.skills">المهارات 或 المجالات (مفصولة بفواصل)</span><input name="skills" placeholder="C++, Python, Teaching"></label>
+                <label class="wide"><span data-i18n-admin="experience.skills">المهارات أو المجالات (مفصولة بفواصل)</span><input name="skills" placeholder="C++, Python, Teaching"></label>
                 <label class="check"><input name="is_published" type="checkbox" checked><span data-i18n-admin="experience.is_published">معروض على الموقع</span></label>
                 <div class="form-actions">
                   <button class="primary" type="submit" data-i18n-admin="experience.save">حفظ الخبرة</button>
@@ -352,19 +366,24 @@
                 <label><span data-i18n-admin="articles.sort_order">ترتيب أو أولوية العرض</span><input name="sort_order" type="number" min="0" value="0"></label>
                 <label class="check"><input name="is_published" type="checkbox"><span data-i18n-admin="articles.is_published">منشور</span></label>
                 <label class="wide"><span data-i18n-admin="articles.cover">صورة الغلاف</span><input id="articleCover" type="file" accept="image/jpeg,image/png,image/webp">
-                  <small id="articleCoverName" class="muted"></small>
+                  <small id="articleCoverName" class="muted" data-i18n-admin="articles.cover.none">لم تُختر صورة غلاف جديدة</small>
                 </label>
+                <div class="wide preview-row">
+                  <img id="articleCoverPreview" class="preview-img wide" alt="" hidden>
+                </div>
                 <label><span data-i18n-admin="articles.meta_title_en">Meta Title (إنجليزي)</span><input name="meta_title_en"></label>
                 <label><span data-i18n-admin="articles.meta_title_ar">Meta Title (عربي)</span><input name="meta_title_ar"></label>
                 <label class="wide"><span data-i18n-admin="articles.meta_description_en">Meta Description (إنجليزي)</span><textarea name="meta_description_en" rows="2"></textarea></label>
                 <label class="wide"><span data-i18n-admin="articles.meta_description_ar">Meta Description (عربي)</span><textarea name="meta_description_ar" rows="2"></textarea></label>
                 <div class="form-actions">
                   <button class="primary" type="submit" data-i18n-admin="articles.save">حفظ المقال</button>
+                  <button class="secondary" type="button" id="articlePreviewButton" data-i18n-admin="articles.preview">معاينة قبل النشر</button>
                   <button class="secondary" type="reset" id="articleReset" data-i18n-admin="articles.clear">مسح</button>
                 </div>
               </form>
               <p id="articleMessage" class="message" role="status" aria-live="polite"></p>
             </div>
+            <div id="articlePreview" class="card article-preview" hidden aria-live="polite"></div>
             <div id="articlesList" class="records" aria-live="polite"></div>
           </section>
 
@@ -375,8 +394,10 @@
             <p class="muted" data-i18n-admin="settings.subtitle">إعدادات عامة اختيارية.</p>
             <div class="card">
               <form id="settingsForm" class="form-grid">
-                <label class="wide"><span data-i18n-admin="settings.site_title">عنوان الموقع</span><input name="site_title"></label>
-                <label class="wide"><span data-i18n-admin="settings.site_description">وصف الموقع الافتراضي</span><textarea name="site_description" rows="2"></textarea></label>
+                <label><span data-i18n-admin="settings.site_title_en">عنوان الموقع (إنجليزي)</span><input name="site_title_en"></label>
+                <label><span data-i18n-admin="settings.site_title_ar">عنوان الموقع (عربي)</span><input name="site_title_ar"></label>
+                <label class="wide"><span data-i18n-admin="settings.site_description_en">الوصف الافتراضي (إنجليزي)</span><textarea name="site_description_en" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="settings.site_description_ar">الوصف الافتراضي (عربي)</span><textarea name="site_description_ar" rows="2"></textarea></label>
                 <label class="wide"><span data-i18n-admin="settings.contact_email">البريد الإلكتروني للتواصل</span><input name="contact_email" type="email"></label>
                 <div class="form-actions"><button class="primary" type="submit" data-i18n-admin="settings.save">حفظ الإعدادات</button></div>
               </form>
