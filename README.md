@@ -2,82 +2,108 @@
 
 A static, bilingual (English / Arabic) personal portfolio for Asheem Malek,
 Software Engineer & Programming Instructor. Pure HTML5, CSS3, and vanilla
-JavaScript (ES6+) — no backend, no database, no build step required.
+JavaScript (ES6+) with no build step. An optional **Supabase CMS** (Database +
+Auth + Storage) lets the owner manage content from an admin dashboard without
+editing files or pushing a commit for each change; the static site keeps
+working on its own when Supabase is not configured.
+
+Live site: <https://asheemx.github.io/PersonalPortfolio/>
+Admin dashboard: <https://asheemx.github.io/PersonalPortfolio/admin/>
 
 ## Status
 
-All 9 pages are built and working: Home, About, Education, Experience,
-Skills, Projects, Certificates, Blog, and Contact. Theme (light/dark) and
-language (EN/AR) switching work across every page and persist via
-`localStorage`. Everything has been tested locally with a headless browser
-— see **Testing notes** below for exactly what was checked.
+All pages are built: Home, About, Education, Experience, Skills, Projects,
+Certificates, Blog, Article and Contact. Light/dark theme and EN/AR language
+switching (including RTL) persist via `localStorage`.
 
-Real content from Asheem's technical and academic CVs is now wired in
-throughout: real email, phone, location (Taiz, Yemen), LinkedIn and GitHub
-links; GPA (91.37%) and research interests on the Education page; the full
-7-role academic + field-training history on the Experience page; the real,
-CV-categorized skill set; 5 real projects (including updated stats for the
-malicious-URL-detection project — 38,800 URLs, 97%+ accuracy); and all 5
-real certificates/diplomas on the Certificates page (no more empty state).
+The public content is sourced from Asheem's real CV
+(`assets/documents/Asheem-Malek-CV.pdf`, two pages, Arabic): real contact
+details, education (GPA 91.37%, Excellent with Honours), the five CV-listed
+teaching/training roles, the CV skill set, five projects (including the
+malicious-URL-detection stats: 38,800 URLs and 97%+ initial accuracy) and the
+five CV-listed certificates/diplomas. Static fallbacks and the translation
+dictionary are kept in sync, so the site renders real content even without
+JavaScript translations or Supabase.
+
+The Supabase CMS (admin dashboard, `supabase-schema.sql`, `supabase-seed.sql`)
+is implemented. The live Supabase project was inspected **read-only**; the
+schema and seed have **not** been applied to it yet, and no live CRUD or upload
+was performed. See **Verification status** below.
 
 ## Folder structure
 
 ```
-Personal-Portfolio/
+PersonalPortfolio/
 ├── index.html / about.html / education.html / experience.html
 ├── skills.html / projects.html / certificates.html
 ├── blog.html / article.html          ← article.html reads ?id= from the URL
+├── contact.html
+├── admin/                            ← CMS dashboard (index.html, admin.js, admin.css)
 ├── assets/
 │   ├── css/ (themes.css, style.css, responsive.css)
 │   ├── js/  (theme.js, translations.js, main.js, blog.js, article.js, contact.js)
+│   ├── js/supabase/                  ← config, client, public readers, media, auth
 │   ├── images/profile-photo.jpg
-│   ├── icons/                         ← empty, add any extra icon assets here
-│   └── documents/                     ← put your real CV PDF here (see below)
-├── data/ (projects.json, articles.json)
+│   ├── icons/                        ← empty, add any extra icon assets here
+│   └── documents/                    ← Asheem-Malek-CV.pdf (real Arabic CV)
+├── data/ (projects.json, articles.json)  ← static fallbacks
+├── supabase-schema.sql               ← tables, RLS, Storage buckets and policies
+├── supabase-seed.sql                 ← initialization data from the current site
+├── SUPABASE-SETUP.md                 ← setup and migration checklist
 ├── robots.txt, sitemap.xml
 └── README.md
 ```
 
 ## Before you publish — what's left to fill in
 
-Real contact details, education, experience, skills, projects, and
-certificates are now all sourced from Asheem's CVs — nothing in those
-sections is invented. Two things remain, since they weren't in any
-document provided:
-
-- **CV file** — add the real PDF at `assets/documents/Asheem-Malek-CV.pdf` (see the note in that folder) so the homepage's "Download CV" button works
-- **Project links** — the GitHub/live-demo links on each project card (and in `data/projects.json`) are placeholders, since no repository or demo URLs were given; add the real ones when available
-- **Domain** — replace `your-domain-here.com` in every page's canonical/OG tags, `robots.txt`, and `sitemap.xml` once a real domain is chosen
+- **CV files** — the real Arabic CV is already in place. An English CV can be
+  uploaded through the admin dashboard (one PDF per language).
+- **Project links** — the three GitHub links were checked and point to real
+  repositories (`AsheemX/E-CommerceStore`, `AsheemX/ProjectYemenExam`,
+  `AsheemX/PortfolioProject`); they are used both in Supabase and in the
+  `data/projects.json` static fallback. No live-demo URLs were provided, so
+  demo links stay empty until real ones are available. The malicious-URL and
+  accounting projects have no public repository link yet.
+- **Domain** — canonical/OG tags, `robots.txt` and `sitemap.xml` already use the
+  GitHub Pages URL. Replace them when a custom domain is chosen.
+- **Confirm with the owner** — these items come from the pre-existing site but
+  are **not stated in the current CV**, so they were left unchanged rather than
+  deleted: the "Faculty of Engineering and Information Technology" wording, the
+  Education page research-interest list, and the two field-training roles
+  (Taiz University Computer Center, Jul–Aug 2023; Al-Janad computer labs, 2025).
+- **Repository name** — the requirements document names `AsheemX/personal`,
+  which returns 404 on GitHub. The actual repository is
+  `AsheemX/PersonalPortfolio`; confirm the intended target before any push or PR.
 
 ## Running it locally
 
-You can open `index.html` directly by double-clicking it, but the **Blog**
-and **Projects** pages load data via `fetch()` from the `data/` folder,
-which most browsers block on the `file://` protocol (a CORS restriction,
+You can open `index.html` directly by double-clicking it, but the **Blog**,
+**Projects** and **Articles** pages load data via `fetch()` from the `data/`
+folder, which most browsers block on the `file://` protocol (a CORS restriction,
 not a bug). For those pages to work locally, serve the folder over HTTP:
 
 ```bash
-cd Personal-Portfolio
+cd PersonalPortfolio
 python3 -m http.server 8080
 # then open http://localhost:8080 in your browser
 ```
 
 (Any static server works — `npx serve`, VS Code's "Live Server", etc.)
-Once deployed to GitHub Pages, Netlify, or Cloudflare Pages, everything
-works automatically since those serve files over HTTPS.
+Once deployed to GitHub Pages, Netlify, or Cloudflare Pages, everything works
+automatically since those serve files over HTTPS.
 
 ## Deployment
 
 **GitHub Pages:** push this folder to a GitHub repo, then in
-*Settings → Pages* set the source to the `main` branch root. Your site
+*Settings → Pages* set the source to the branch root. Your site
 will be live at `https://<username>.github.io/<repo>/`.
 
-**Netlify:** drag-and-drop the folder into Netlify's dashboard, or connect
-the GitHub repo for auto-deploys on push. No build command needed —
-publish directory is the project root.
+**Netlify:** drag-and-drop the folder into Netlify's dashboard, or connect the
+GitHub repo for auto-deploys on push. No build command needed — publish
+directory is the project root.
 
-**Cloudflare Pages:** connect the repo, leave the build command empty, and
-set the output directory to `/`.
+**Cloudflare Pages:** connect the repo, leave the build command empty, and set
+the output directory to `/`.
 
 For a custom domain on any of the three, add the domain in that platform's
 dashboard and follow its DNS instructions (they each provision HTTPS
@@ -85,46 +111,51 @@ automatically).
 
 ## Notes on technical choices
 
-- **Bootstrap 5** is linked (`bootstrap-grid.min.css` via jsDelivr) as
-  requested, but the page layouts themselves use custom CSS Grid/Flexbox
-  rather than Bootstrap's `row`/`col-*` classes — this made it easier to
-  hit the specific, non-generic visual design in the brief. Bootstrap's
-  grid classes are still available if you want to use them for new
-  sections; the stylesheet link can be removed from the `<head>` of each
-  page if you'd rather drop the dependency entirely.
-- **Blog articles** are stored in `data/articles.json` (bilingual) and
-  rendered client-side by `assets/js/blog.js` / `article.js`, per the
-  brief's "no database" requirement. `article.html` is a single template
-  that renders whichever article matches `?id=` — this keeps the 5 starter
-  posts out of 5 separate near-duplicate HTML files, at the cost of
-  slightly less SEO-friendly URLs than fully static pages; split them out
-  later if that matters for your SEO strategy.
-- **Contact form** has no backend by design (static site): submitting it
-  opens the visitor's email client with the message pre-filled via a
-  `mailto:` link. Swap in Formspree, EmailJS, or similar if you want
-  messages delivered without opening a mail app.
+- Page layouts use custom CSS Grid/Flexbox rather than a framework, which made
+  it easier to hit the specific, non-generic visual design in the brief.
+- **Blog articles** have a bundled fallback in `data/articles.json` (bilingual)
+  and can be managed in Supabase from the dashboard. They are rendered
+  client-side by `assets/js/blog.js` / `article.js`, using DOM `textContent`
+  rather than HTML injection, so stored text cannot execute markup.
+  `article.html` is a single template that renders whichever article matches
+  `?id=`, which keeps the starter posts out of near-duplicate HTML files. For
+  that reason article URLs are linked from the blog instead of being listed in
+  the static `sitemap.xml`, which would otherwise go stale as articles change.
+- **Contact form** has no backend by design: submitting it opens the visitor's
+  email client with the message pre-filled via a `mailto:` link. Messages are
+  not stored in Supabase.
+- **Media** is read through short-lived signed URLs, so Storage buckets can
+  stay private. The original uploads are retained when optimised WebP copies
+  are created.
 
-## Testing notes (what was actually verified)
+## Verification status
 
-Using a headless Chromium session against a local server:
-- All 9 pages return HTTP 200 and every internal `href`/`src` resolves to
-  a real file (the one intentional exception is the CV PDF placeholder).
-- No JavaScript console errors on any page (the only console output was
-  expected DNS failures for Google Fonts/Bootstrap CDN inside the sandboxed
-  build environment, which has no internet access — these resolve
-  normally once the site is hosted anywhere with real internet access).
-- Light/dark theme toggle and EN/AR language+direction toggle both work
-  and persist via `localStorage`; RTL layout mirrors correctly (nav,
-  hero, timelines).
-- Blog search and category filters update the results live; article
-  pages render the right content and related posts.
-- Contact form correctly blocks submission with empty fields or an
-  invalid email, and shows the right inline error messages.
-- Mobile nav (hamburger menu) opens/closes correctly at a 390px viewport.
+Verified in this workspace:
 
-What this did **not** cover: real cross-browser testing (Safari, Firefox,
-real mobile devices), Lighthouse/accessibility auditing, or load-time
-optimization of the hero photo (consider compressing it before deploying).
+- `node --check` passes for every JavaScript file under `assets/` and `admin/`.
+- All HTML pages parse, both JSON data files parse, and every `data-i18n` key
+  exists in both the English and Arabic dictionaries; static fallback text
+  matches the English dictionary.
+- `supabase-schema.sql` and `supabase-seed.sql` parse as PostgreSQL statements
+  (`pglast`), and the seed only references columns defined by the schema.
+- Read-only inspection of the live Supabase project: it is healthy, RLS is
+  enabled on the content tables, five Storage buckets exist, and the five
+  existing projects/profile rows were read without modification.
+
+- Every internal `href`/`src` on the 11 HTML pages resolves to an existing file,
+  and both JSON data files parse.
+
+Reproducible jsdom checks live in [`tests/`](tests/README.md) — run
+`npm install --prefix tests && npm test --prefix tests`. All **105 checks
+pass** (78 page/behaviour + 27 mocked-Supabase reader checks): language/RTL and
+theme toggles (including when `localStorage` is blocked), published-only
+rendering and draft hiding, signed-URL media, stored-markup/XSS handling,
+contact-form validation, and the admin login gate.
+
+Not covered: real desktop/mobile browsers, screen readers, Lighthouse,
+performance auditing, and any live Supabase write (CRUD or file upload). Those
+need a real browser session and an explicit decision to apply the schema to the
+live project.
 
 ## Supabase CMS
 
@@ -150,16 +181,10 @@ Article and Contact (contact details). Every page keeps its original static
 content as a fallback, so nothing disappears if Supabase is unreachable or a
 section has no published records yet.
 
-**Contact form:** still uses `mailto:`. Messages are not stored in Supabase.
-
 **Security:** only the anon/publishable key is in the browser. Row Level
 Security and Storage policies enforce access, and administrators are listed in
 `public.admin_users`. Never put a `service_role` or secret key in the repository
 or in any README.
-
-**Known limits:** the sandbox used to build this could not reach Supabase, so the
-SQL and live read/write were not run against a real project (see the PR for the
-test evidence and the manual checklist).
 
 ## License
 

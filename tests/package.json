@@ -1,0 +1,13 @@
+{
+  "name": "personal-portfolio-tests",
+  "private": true,
+  "description": "Dev-only jsdom checks for the static portfolio and its Supabase readers. Not part of the deployed site.",
+  "scripts": {
+    "test": "npm run test:pages && npm run test:readers",
+    "test:pages": "node page-behaviour.js",
+    "test:readers": "node supabase-readers.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

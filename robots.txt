@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /PersonalPortfolio/admin/
 
-Sitemap: https://your-domain-here.com/sitemap.xml
+Sitemap: https://asheemx.github.io/PersonalPortfolio/sitemap.xml

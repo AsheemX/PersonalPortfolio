@@ -52,6 +52,7 @@
       "projects.portfolio.title": "Portfolio Website Development",
       "projects.portfolio.text": "Designing professional portfolio sites for businesses, with a dynamic dashboard for managing content and services, alongside interactive personal portfolios showcasing experience and projects.",
       "projects.status.inProgress": "In progress",
+      "projects.links.note": "Live demo links appear here when a project has a public demo.",
 
       "experience.heading": "Experience",
       "experience.viewAll": "View full experience",
@@ -81,7 +82,7 @@
       "about.pillar3.title": "Teaching as practice",
       "about.pillar3.text": "Explaining a concept clearly is one of the best ways to understand it deeply — teaching sharpens my own engineering.",
       "about.goals.heading": "Where I'm headed",
-      "about.goals.text": "I'm looking to continue my postgraduate studies and grow my research abilities in artificial intelligence and machine learning, while continuing to teach and contribute to practical software solutions.",
+      "about.goals.text": "I'm looking to apply my technical and analytical skills to building practical, effective software solutions within a professional environment, while continuing to teach and mentor new programmers.",
       "about.languages.heading": "Languages",
       "about.languages.arabic": "Arabic — Native",
       "about.languages.english": "English — A2 (Elementary), with familiarity in technical terminology",
@@ -239,6 +240,7 @@
       "projects.portfolio.title": "تطوير مواقع الويب (Portfolio)",
       "projects.portfolio.text": "تصميم مواقع احترافية لعرض خدمات الشركات، مع لوحة تحكم ديناميكية لإدارة المحتوى، إضافة إلى مواقع شخصية تفاعلية لعرض الخبرات والمشاريع.",
       "projects.status.inProgress": "قيد التطوير",
+      "projects.links.note": "تظهر روابط العرض المباشر هنا عندما يكون للمشروع عرض عام.",
 
       "experience.heading": "الخبرة العملية",
       "experience.viewAll": "عرض كامل الخبرة",
@@ -268,7 +270,7 @@
       "about.pillar3.title": "التدريس كممارسة",
       "about.pillar3.text": "شرح فكرة ما بوضوح هو أحد أفضل الطرق لفهمها بعمق — والتدريس يصقل مهاراتي الهندسية.",
       "about.goals.heading": "إلى أين أتجه",
-      "about.goals.text": "أسعى إلى مواصلة دراساتي العليا وتطوير قدراتي البحثية في الذكاء الاصطناعي وتعلّم الآلة، مع الاستمرار في التدريس والمساهمة في حلول برمجية عملية.",
+      "about.goals.text": "أسعى إلى توظيف مهاراتي التقنية والتحليلية في تطوير حلول برمجية عملية وفعّالة ضمن بيئة عمل احترافية، مع الاستمرار في التدريس وإرشاد المبرمجين الجدد.",
       "about.languages.heading": "اللغات",
       "about.languages.arabic": "العربية — اللغة الأم",
       "about.languages.english": "الإنجليزية — A2 (مبتدئ)، مع إلمام بالمصطلحات التقنية",
@@ -381,6 +383,13 @@
     }
   };
 
+  function readStored(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStored(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+
   function applyLang(lang) {
     const t = dict[lang] || dict.en;
     document.documentElement.setAttribute("lang", lang);
@@ -394,20 +403,67 @@
       if (t[key]) el.setAttribute("placeholder", t[key]);
     });
     const langBtn = document.querySelector("[data-lang-toggle]");
-    if (langBtn) langBtn.textContent = t["lang.switchTo"];
+    if (langBtn) {
+      langBtn.textContent = t["lang.switchTo"];
+      langBtn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+    }
+    /* Keep the browser title and social metadata in the selected language as
+     * well as the visible page text. Article.js overrides this for a specific
+     * article after it has loaded. */
+    const pathName = window.location.pathname;
+    const pageName = pathName.split("/").pop();
+    const page = !pageName || pageName === "PersonalPortfolio" ? "index.html" : pageName;
+    const metaKeys = {
+      "index.html": ["hero.role", "intro.text"],
+      "about.html": ["page.about.title", "page.about.lead"],
+      "education.html": ["page.education.title", "page.education.lead"],
+      "experience.html": ["page.experience.title", "page.experience.lead"],
+      "skills.html": ["page.skills.title", "page.skills.lead"],
+      "projects.html": ["page.projects.title", "page.projects.lead"],
+      "certificates.html": ["page.certificates.title", "page.certificates.lead"],
+      "blog.html": ["page.blog.title", "page.blog.lead"],
+      "article.html": ["page.blog.title", "page.blog.lead"],
+      "contact.html": ["page.contact.title", "page.contact.lead"]
+    };
+    if (metaKeys[page]) {
+      const titleKey = metaKeys[page][0];
+      const descriptionKey = metaKeys[page][1];
+      const pageTitle = page === "index.html"
+        ? "Asheem Malek — " + t[titleKey]
+        : t[titleKey] + " — Asheem Malek";
+      const pageDescription = t[descriptionKey] || "";
+      document.title = pageTitle;
+      const values = {
+        'meta[name="description"]': pageDescription,
+        'meta[property="og:title"]': pageTitle,
+        'meta[property="og:description"]': pageDescription,
+        'meta[name="twitter:title"]': pageTitle,
+        'meta[name="twitter:description"]': pageDescription
+      };
+      Object.keys(values).forEach(function (selector) {
+        const element = document.head.querySelector(selector);
+        if (element && values[selector]) element.setAttribute("content", values[selector]);
+      });
+    }
+    /* Supabase readers use this event to re-render database-backed text in the
+     * newly selected language without issuing another query. */
+    const event = typeof CustomEvent === "function"
+      ? new CustomEvent("portfolio:langchange", { detail: { lang: lang } })
+      : document.createEvent("CustomEvent");
+    if (event.initCustomEvent) event.initCustomEvent("portfolio:langchange", false, false, { lang: lang });
+    document.dispatchEvent(event);
   }
 
-  const saved = localStorage.getItem(STORAGE_KEY) || "en";
-  applyLang(saved);
+  applyLang(readStored(STORAGE_KEY) || "en");
 
   document.addEventListener("DOMContentLoaded", function () {
-    applyLang(localStorage.getItem(STORAGE_KEY) || "en");
+    applyLang(document.documentElement.lang === "ar" ? "ar" : "en");
     const langBtn = document.querySelector("[data-lang-toggle]");
     if (!langBtn) return;
     langBtn.addEventListener("click", function () {
-      const current = localStorage.getItem(STORAGE_KEY) || "en";
+      const current = document.documentElement.lang === "ar" ? "ar" : "en";
       const next = current === "en" ? "ar" : "en";
-      localStorage.setItem(STORAGE_KEY, next);
+      writeStored(STORAGE_KEY, next);
       applyLang(next);
     });
   });

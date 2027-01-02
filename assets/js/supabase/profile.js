@@ -1,36 +1,67 @@
-/* Public profile loader.
- * Applies the Supabase profile row to the homepage hero and the contact page.
- * If Supabase is not configured or the row is empty, the existing static
- * content is left untouched. Re-applies on language changes so the database
- * values win over the translation dictionary for the fields it manages. */
+/* Public profile loader. The same module is used on Home, About and Contact;
+ * it updates every managed field again whenever the language changes. */
 (function () {
   function currentLang() {
     return document.documentElement.lang === 'ar' ? 'ar' : 'en';
   }
 
+  function safeUrl(value) {
+    return window.portfolioContent && window.portfolioContent.safeUrl
+      ? window.portfolioContent.safeUrl(value)
+      : '';
+  }
+
+  function setText(selector, value) {
+    if (!value) return;
+    document.querySelectorAll(selector).forEach(function (node) {
+      node.textContent = value;
+    });
+  }
+
+  function setLink(selector, value) {
+    var url = safeUrl(value);
+    if (!url) return;
+    document.querySelectorAll(selector).forEach(function (node) {
+      node.href = url;
+    });
+  }
+
   function apply(profile) {
     var lang = currentLang();
+    var title = lang === 'ar' ? profile.title_ar : profile.title_en;
+    var tagline = lang === 'ar' ? profile.tagline_ar : profile.tagline_en;
+    var shortBio = lang === 'ar' ? profile.bio_short_ar : profile.bio_short_en;
+    var longBio = lang === 'ar' ? profile.bio_ar : profile.bio_en;
+    var location = lang === 'ar' ? profile.location_ar : profile.location_en;
 
-    var name = document.querySelector('.hero-name');
-    if (name && profile.full_name) name.textContent = profile.full_name;
+    setText('.hero-name', profile.full_name);
+    setText('.hero-role', title);
+    setText('.hero-tagline', tagline);
 
-    var role = document.querySelector('.hero-role');
-    if (role) {
-      var title = lang === 'ar' ? profile.title_ar : profile.title_en;
-      if (title) role.textContent = title;
-    }
+    var intro = document.querySelector('#about-preview .section-lead');
+    if (intro && (shortBio || longBio)) intro.textContent = shortBio || longBio;
 
-    var photo = document.querySelector('.hero-photo');
-    if (photo && profile.photo_url) photo.src = profile.photo_url;
+    /* The detailed biography may contain several paragraphs. Fill the three
+     * existing About paragraphs in order, leaving any unused static paragraph
+     * intact when the administrator has supplied only a short biography. */
+    var detailedParagraphs = longBio ? longBio.split(/\n\s*\n/).map(function (text) {
+      return text.trim();
+    }).filter(Boolean) : [];
+    if (!detailedParagraphs.length && shortBio) detailedParagraphs = [shortBio];
+    document.querySelectorAll('[data-profile-bio]').forEach(function (node, index) {
+      if (detailedParagraphs[index]) node.textContent = detailedParagraphs[index];
+    });
 
-    var heroLinkedin = document.getElementById('heroLinkedin');
-    if (heroLinkedin && profile.linkedin_url) heroLinkedin.href = profile.linkedin_url;
+    document.querySelectorAll('.hero-photo, .bio-photo img, [data-profile-photo]').forEach(function (photo) {
+      var url = safeUrl(profile.photo_url);
+      if (!url) return;
+      photo.src = url;
+      photo.alt = (lang === 'ar' ? 'صورة ' : 'Portrait of ') + (profile.full_name || 'Asheem Malek');
+    });
 
-    var heroGithub = document.getElementById('heroGithub');
-    if (heroGithub && profile.github_url) heroGithub.href = profile.github_url;
-
-    var heroEmail = document.getElementById('heroEmail');
-    if (heroEmail && profile.email) heroEmail.href = 'mailto:' + profile.email;
+    setLink('#heroLinkedin', profile.linkedin_url);
+    setLink('#heroGithub', profile.github_url);
+    setLink('#heroEmail', profile.email ? 'mailto:' + profile.email : '');
 
     var contactEmail = document.getElementById('contactEmail');
     if (contactEmail && profile.email) {
@@ -44,23 +75,48 @@
       contactPhone.href = 'tel:' + String(profile.phone).replace(/[^+\d]/g, '');
     }
 
+    var contactLocation = document.getElementById('contactLocation');
+    if (contactLocation && location) contactLocation.textContent = location;
+
     var contactLinkedin = document.getElementById('contactLinkedin');
     if (contactLinkedin && profile.linkedin_url) {
-      contactLinkedin.href = profile.linkedin_url;
-      contactLinkedin.textContent = profile.linkedin_url.replace(/^https?:\/\//, '');
+      var linkedinUrl = safeUrl(profile.linkedin_url);
+      if (linkedinUrl) {
+        contactLinkedin.href = linkedinUrl;
+        contactLinkedin.textContent = profile.linkedin_url.replace(/^https?:\/\//, '');
+      }
     }
 
     var contactGithub = document.getElementById('contactGithub');
     if (contactGithub && profile.github_url) {
-      contactGithub.href = profile.github_url;
-      contactGithub.textContent = profile.github_url.replace(/^https?:\/\//, '');
+      var githubUrl = safeUrl(profile.github_url);
+      if (githubUrl) {
+        contactGithub.href = githubUrl;
+        contactGithub.textContent = profile.github_url.replace(/^https?:\/\//, '');
+      }
     }
 
-    var contactLocation = document.getElementById('contactLocation');
-    if (contactLocation) {
-      var location = lang === 'ar' ? profile.location_ar : profile.location_en;
-      if (location) contactLocation.textContent = location;
-    }
+    /* Footer links are shared by all pages, but do not all have IDs. Update
+     * them by their existing destination rather than adding duplicate IDs. */
+    document.querySelectorAll('.site-footer a[href^="mailto:"]').forEach(function (link) {
+      if (!profile.email) return;
+      link.href = 'mailto:' + profile.email;
+      link.textContent = profile.email;
+    });
+    document.querySelectorAll('.site-footer a[href*="linkedin.com"]').forEach(function (link) {
+      var url = safeUrl(profile.linkedin_url);
+      if (!url) return;
+      link.href = url;
+      link.textContent = profile.linkedin_url.replace(/^https?:\/\//, '');
+    });
+    document.querySelectorAll('.site-footer a[href*="github.com"]').forEach(function (link) {
+      var url = safeUrl(profile.github_url);
+      if (!url) return;
+      link.href = url;
+      link.textContent = profile.github_url.replace(/^https?:\/\//, '');
+    });
+
+    if (window.portfolioSettings && window.portfolioSettings.apply) window.portfolioSettings.apply();
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
@@ -75,30 +131,19 @@
         .maybeSingle();
       if (error) throw error;
       if (!data) return;
+      if (data.photo_path && window.portfolioMedia) {
+        data = (await window.portfolioMedia.hydrate([data], 'profile', [['photo_path', 'photo_url']]))[0];
+      }
 
       window.portfolioContent = window.portfolioContent || {};
       window.portfolioContent.profile = data;
-
       apply(data);
 
-      new MutationObserver(function () { apply(data); })
-        .observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
-
-      // Once the admin has entered a description in the database, show it on
-      // the homepage instead of the bundled dictionary text.
-      var isAr = currentLang() === 'ar';
-      var short = isAr ? data.bio_short_ar : data.bio_short_en;
-      var long = isAr ? data.bio_ar : data.bio_en;
-      var tagline = isAr ? data.tagline_ar : data.tagline_en;
-      if (short || long) {
-        var intro = document.querySelector('#about-preview .section-lead');
-        if (intro) intro.textContent = long || short;
-      }
-      if (tagline) {
-        var heroTagline = document.querySelector('.hero-tagline');
-        if (heroTagline) heroTagline.textContent = tagline;
-      }
+      document.addEventListener('portfolio:langchange', function () {
+        apply(data);
+      });
     } catch (err) {
+      /* Static content remains usable when the network or Supabase is down. */
       console.warn('Profile content could not be loaded.', err);
     }
   });
