@@ -126,6 +126,41 @@ What this did **not** cover: real cross-browser testing (Safari, Firefox,
 real mobile devices), Lighthouse/accessibility auditing, or load-time
 optimization of the hero photo (consider compressing it before deploying).
 
+## Supabase CMS
+
+The site keeps its static front-end on GitHub Pages, and all content is managed
+through an admin dashboard backed by **Supabase** (Database + Auth + Storage).
+The owner can update content from a phone or computer without editing
+HTML/CSS/JS or pushing a commit for each content change.
+
+- **Admin URL:** `/admin/` (not linked in the public navigation, `noindex`).
+- **Setup guide (from scratch):** [`SUPABASE-SETUP.md`](SUPABASE-SETUP.md)
+- **Database + RLS + Storage policies:** [`supabase-schema.sql`](supabase-schema.sql)
+- **Seed of the current real content:** [`supabase-seed.sql`](supabase-seed.sql)
+- **Public project settings (publishable key only):** [`assets/js/supabase/config.js`](assets/js/supabase/config.js)
+
+**Managed from the dashboard:** profile and photo, education, work and training
+experience, skills, projects (with cover and extra images), certificates and
+course files, CV files (one Arabic and one English PDF), blog articles, and
+global site settings. The overview panel shows counts for each section.
+
+**Public pages read from Supabase when configured:** Home (hero, intro, CV
+link), About, Education, Experience, Skills, Projects, Certificates, Blog,
+Article and Contact (contact details). Every page keeps its original static
+content as a fallback, so nothing disappears if Supabase is unreachable or a
+section has no published records yet.
+
+**Contact form:** still uses `mailto:`. Messages are not stored in Supabase.
+
+**Security:** only the anon/publishable key is in the browser. Row Level
+Security and Storage policies enforce access, and administrators are listed in
+`public.admin_users`. Never put a `service_role` or secret key in the repository
+or in any README.
+
+**Known limits:** the sandbox used to build this could not reach Supabase, so the
+SQL and live read/write were not run against a real project (see the PR for the
+test evidence and the manual checklist).
+
 ## License
 
 Personal project — update this section with whatever license you'd like

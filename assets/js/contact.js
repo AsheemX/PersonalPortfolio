@@ -7,8 +7,13 @@ document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("contactForm");
   if (!form) return;
 
-  const DEST_EMAIL = "asheem.malek@gmail.com";
+  const FALLBACK_EMAIL = "asheem.malek@gmail.com";
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function destEmail() {
+    var profile = window.portfolioContent && window.portfolioContent.profile;
+    return (profile && profile.email) || FALLBACK_EMAIL;
+  }
 
   function t(key, fallback) {
     const el = document.querySelector('[data-i18n="' + key + '"]');
@@ -58,7 +63,7 @@ document.addEventListener("DOMContentLoaded", function () {
       "Email: " + email.value + "\n\n" +
       message.value;
     const mailto =
-      "mailto:" + DEST_EMAIL +
+      "mailto:" + destEmail() +
       "?subject=" + encodeURIComponent(subject.value) +
       "&body=" + encodeURIComponent(body);
 

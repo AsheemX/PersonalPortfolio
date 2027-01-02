@@ -68,12 +68,12 @@
         <p class="hero-tagline" data-i18n="hero.tagline">I build reliable software, and help new programmers understand the fundamentals that make great engineers.</p>
         <div class="hero-actions">
           <a href="projects.html" class="btn btn-accent" data-i18n="hero.cta1">Explore My Work</a>
-          <a href="assets/documents/Asheem-Malek-CV.pdf" class="btn btn-outline" data-i18n="hero.cta2">Download CV</a>
+          <a id="cvDownload" href="assets/documents/Asheem-Malek-CV.pdf" class="btn btn-outline" data-i18n="hero.cta2">Download CV</a>
         </div>
         <div class="hero-links">
-          <a href="https://www.linkedin.com/in/asheem-malek-b339a9268" aria-label="LinkedIn" target="_blank" rel="noopener">in</a>
-          <a href="https://github.com/AsheemX" aria-label="GitHub" target="_blank" rel="noopener">GH</a>
-          <a href="mailto:asheem.malek@gmail.com" aria-label="Email">@</a>
+          <a id="heroLinkedin" href="https://www.linkedin.com/in/asheem-malek-b339a9268" aria-label="LinkedIn" target="_blank" rel="noopener">in</a>
+          <a id="heroGithub" href="https://github.com/AsheemX" aria-label="GitHub" target="_blank" rel="noopener">GH</a>
+          <a id="heroEmail" href="mailto:asheem.malek@gmail.com" aria-label="Email">@</a>
         </div>
       </div>
 
@@ -246,5 +246,12 @@
 <script src="assets/js/theme.js"></script>
 <script src="assets/js/translations.js"></script>
 <script src="assets/js/main.js"></script>
+<!-- Supabase content (optional): leaves the static content intact when not configured -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase/config.js"></script>
+<script src="assets/js/supabase/client.js"></script>
+<script src="assets/js/supabase/content.js"></script>
+<script src="assets/js/supabase/profile.js"></script>
+<script src="assets/js/supabase/resumes.js"></script>
 </body>
 </html>
