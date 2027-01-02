@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#1E3A2B">
+  <title>لوحة التحكم — أشيم مالك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="shell">
+
+    <!-- Login ----------------------------------------------------------- -->
+    <section id="loginPanel" class="login-card">
+      <div class="brand">AM<span>.</span></div>
+      <p class="eyebrow" data-i18n-admin="eyebrow">إدارة محتوى خاصة</p>
+      <h1 data-i18n-admin="login.title">لوحة تحكم المحفظة</h1>
+      <p class="muted" data-i18n-admin="login.subtitle">سجّل الدخول لإدارة محتوى موقعك وملفاتك.</p>
+      <form id="loginForm">
+        <label><span data-i18n-admin="login.email">البريد الإلكتروني</span>
+          <input id="email" type="email" autocomplete="username" required>
+        </label>
+        <label><span data-i18n-admin="login.password">كلمة المرور</span>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="primary" type="submit" data-i18n-admin="login.submit">تسجيل الدخول</button>
+      </form>
+      <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+      <a class="back-link" href="../index.html" data-i18n-admin="login.back">→ العودة إلى المحفظة</a>
+    </section>
+
+    <!-- Dashboard ------------------------------------------------------- -->
+    <section id="dashboard" hidden>
+      <header class="topbar">
+        <div>
+          <div class="brand small">AM<span>.</span></div>
+          <div class="muted tiny" data-i18n-admin="topbar.subtitle">مدير محتوى المحفظة</div>
+        </div>
+        <div class="top-actions">
+          <button id="themeToggle" class="icon-btn" type="button" data-i18n-admin="topbar.theme">داكن</button>
+          <button id="langToggle" class="icon-btn" type="button" data-i18n-admin="topbar.lang">English</button>
+          <button id="logoutBtn" class="icon-btn" type="button" data-i18n-admin="topbar.logout">تسجيل الخروج</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <h2 data-i18n-admin="sidebar.manage">إدارة</h2>
+          <button class="tab active" type="button" data-tab="overview" data-i18n-admin="tab.overview">نظرة عامة</button>
+          <button class="tab" type="button" data-tab="profile" data-i18n-admin="tab.profile">الملف الشخصي</button>
+          <button class="tab" type="button" data-tab="projects" data-i18n-admin="tab.projects">المشاريع</button>
+          <button class="tab" type="button" data-tab="certificates" data-i18n-admin="tab.certificates">الشهادات</button>
+          <button class="tab" type="button" data-tab="resumes" data-i18n-admin="tab.resumes">السيرة الذاتية</button>
+          <button class="tab" type="button" data-tab="education" data-i18n-admin="tab.education">التعليم</button>
+          <button class="tab" type="button" data-tab="experience" data-i18n-admin="tab.experience">الخبرات</button>
+          <button class="tab" type="button" data-tab="skills" data-i18n-admin="tab.skills">المهارات</button>
+          <button class="tab" type="button" data-tab="articles" data-i18n-admin="tab.articles">المدونة</button>
+          <button class="tab" type="button" data-tab="settings" data-i18n-admin="tab.settings">الإعدادات</button>
+          <div class="side-note" data-i18n-admin="sidebar.note">أدر كل أقسام الموقع من هنا. التغييرات تظهر للزوار فور الحفظ.</div>
+        </aside>
+
+        <div class="content">
+
+          <!-- Overview -->
+          <section class="panel active" id="panel-overview">
+            <p class="eyebrow" data-i18n-admin="overview.eyebrow">نظرة عامة</p>
+            <h1 data-i18n-admin="overview.title">مرحبًا بعودتك</h1>
+            <p class="muted" data-i18n-admin="overview.subtitle">أدر محتوى محفظتك دون تعديل ملفات HTML أو JSON.</p>
+            <div class="stats">
+              <article><strong id="statProjects">—</strong><span data-i18n-admin="stat.projects">المشاريع المنشورة</span></article>
+              <article><strong id="statCertificates">—</strong><span data-i18n-admin="stat.certificates">الشهادات</span></article>
+              <article><strong id="statArticles">—</strong><span data-i18n-admin="stat.articles">المقالات المنشورة</span></article>
+              <article><strong id="statResumes">—</strong><span data-i18n-admin="stat.resumes">نسخ السيرة الذاتية</span></article>
+              <article><strong id="statEducation">—</strong><span data-i18n-admin="stat.education">المؤهلات التعليمية</span></article>
+              <article><strong id="statExperience">—</strong><span data-i18n-admin="stat.experience">الخبرات</span></article>
+              <article><strong id="statSkills">—</strong><span data-i18n-admin="stat.skills">المهارات</span></article>
+            </div>
+            <div class="notice">
+              <strong data-i18n-admin="overview.notice.title">إعداد أول؟</strong>
+              <p data-i18n-admin="overview.notice.text">اضبط Supabase ونفّذ <code>supabase-schema.sql</code> و<code>supabase-seed.sql</code> قبل استخدام إدارة المحتوى. راجع <code>SUPABASE-SETUP.md</code>.</p>
+            </div>
+          </section>
+
+          <!-- Profile -->
+          <section class="panel" id="panel-profile">
+            <p class="eyebrow" data-i18n-admin="profile.eyebrow">الهوية</p>
+            <h1 data-i18n-admin="profile.title">الملف الشخصي والصورة</h1>
+            <p class="muted" data-i18n-admin="profile.subtitle">تظهر هذه البيانات في موقعك العام.</p>
+            <div class="card">
+              <form id="profileForm" class="form-grid">
+                <label><span data-i18n-admin="profile.full_name">الاسم الكامل</span><input name="full_name" required></label>
+                <label><span data-i18n-admin="profile.location_en">الموقع (إنجليزي)</span><input name="location_en"></label>
+                <label><span data-i18n-admin="profile.title_en">المسمى المهني (إنجليزي)</span><input name="title_en"></label>
+                <label><span data-i18n-admin="profile.title_ar">المسمى المهني (عربي)</span><input name="title_ar"></label>
+                <label><span data-i18n-admin="profile.tagline_en">الوصف المختصر (إنجليزي)</span><input name="tagline_en"></label>
+                <label><span data-i18n-admin="profile.tagline_ar">الوصف المختصر (عربي)</span><input name="tagline_ar"></label>
+                <label><span data-i18n-admin="profile.location_ar">الموقع (عربي)</span><input name="location_ar"></label>
+                <label><span data-i18n-admin="profile.email">البريد الإلكتروني</span><input name="email" type="email"></label>
+                <label><span data-i18n-admin="profile.phone">رقم الهاتف</span><input name="phone" type="tel"></label>
+                <label><span data-i18n-admin="profile.github_url">رابط GitHub</span><input name="github_url" type="url"></label>
+                <label><span data-i18n-admin="profile.linkedin_url">رابط LinkedIn</span><input name="linkedin_url" type="url"></label>
+                <label><span data-i18n-admin="profile.website_url">رابط موقع شخصي</span><input name="website_url" type="url"></label>
+                <label class="wide"><span data-i18n-admin="profile.bio_short_en">النبذة المختصرة (إنجليزي)</span><textarea name="bio_short_en" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="profile.bio_short_ar">النبذة المختصرة (عربي)</span><textarea name="bio_short_ar" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="profile.bio_en">النبذة التفصيلية (إنجليزي)</span><textarea name="bio_en" rows="4"></textarea></label>
+                <label class="wide"><span data-i18n-admin="profile.bio_ar">النبذة التفصيلية (عربي)</span><textarea name="bio_ar" rows="4"></textarea></label>
+                <label class="wide"><span data-i18n-admin="profile.photo">الصورة الشخصية</span>
+                  <input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+                  <small data-i18n-admin="profile.photo.hint">تُحفظ الصورة الأصلية، ويُنشأ نسخة محسّنة بصيغة WebP للعرض.</small>
+                </label>
+                <div class="wide preview-row">
+                  <img id="profilePreview" class="preview-img" alt="" hidden>
+                  <span id="profilePhotoName" class="muted tiny" data-i18n-admin="profile.photo.none">لم تُختر صورة جديدة</span>
+                </div>
+                <div class="form-actions"><button class="primary" type="submit" data-i18n-admin="profile.save">حفظ الملف الشخصي</button></div>
+              </form>
+              <p id="profileMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- Projects -->
+          <section class="panel" id="panel-projects">
+            <p class="eyebrow" data-i18n-admin="projects.eyebrow">أعمال المحفظة</p>
+            <h1 data-i18n-admin="projects.title">المشاريع</h1>
+            <p class="muted" data-i18n-admin="projects.subtitle">أضف وعدّل واحذف مشاريعك وصورها.</p>
+            <div class="card">
+              <form id="projectForm" class="form-grid">
+                <input type="hidden" name="id">
+                <label><span data-i18n-admin="projects.slug">المعرف (Slug)</span><input name="slug" required placeholder="my-project"></label>
+                <label><span data-i18n-admin="projects.category">التصنيف</span>
+                  <select name="category">
+                    <option value="web">Web / ويب</option><option value="mobile">Mobile / موبايل</option>
+                    <option value="ai">AI / ذكاء اصطناعي</option><option value="desktop">Desktop / سطح المكتب</option>
+                    <option value="data">Data / بيانات</option><option value="other">Other / أخرى</option>
+                  </select>
+                </label>
+                <label><span data-i18n-admin="projects.title_en">اسم المشروع (إنجليزي)</span><input name="title_en" required></label>
+                <label><span data-i18n-admin="projects.title_ar">اسم المشروع (عربي)</span><input name="title_ar"></label>
+                <label class="wide"><span data-i18n-admin="projects.summary_en">وصف مختصر (إنجليزي)</span><textarea name="summary_en" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="projects.summary_ar">وصف مختصر (عربي)</span><textarea name="summary_ar" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="projects.description_en">وصف تفصيلي (إنجليزي)</span><textarea name="description_en" rows="3"></textarea></label>
+                <label class="wide"><span data-i18n-admin="projects.description_ar">وصف تفصيلي (عربي)</span><textarea name="description_ar" rows="3"></textarea></label>
+                <label class="wide"><span data-i18n-admin="projects.technologies">التقنيات (مفصولة بفواصل)</span><input name="technologies" placeholder="PHP, MySQL, Flutter"></label>
+                <label><span data-i18n-admin="projects.github_url">رابط GitHub</span><input name="github_url" type="url"></label>
+                <label><span data-i18n-admin="projects.demo_url">رابط المعاينة</span><input name="demo_url" type="url"></label>
+                <label><span data-i18n-admin="projects.project_date">تاريخ المشروع</span><input name="project_date" type="date"></label>
+                <label><span data-i18n-admin="projects.status">حالة المشروع</span>
+                  <select name="status"><option value="completed" data-i18n-admin="projects.status.completed">مكتمل</option><option value="in_progress" data-i18n-admin="projects.status.in_progress">قيد التطوير</option></select>
+                </label>
+                <label><span data-i18n-admin="projects.sort_order">ترتيب العرض</span><input name="sort_order" type="number" min="0" value="0"></label>
+                <label class="check"><input name="is_published" type="checkbox" checked><span data-i18n-admin="projects.is_published">منشور على الموقع</span></label>
+                <label class="wide"><span data-i18n-admin="projects.cover">صورة الغلاف</span>
+                  <input id="projectCover" type="file" accept="image/jpeg,image/png,image/webp">
+                  <small data-i18n-admin="projects.cover.hint">تُرفع الصورة الأصلية وتُنشأ نسخة WebP محسّنة.</small>
+                </label>
+                <div class="wide preview-row">
+                  <img id="coverPreview" class="preview-img wide" alt="" hidden>
+                  <span id="coverName" class="muted tiny" data-i18n-admin="projects.cover.none">لم تُختر صورة غلاف جديدة</span>
+                </div>
+                <label class="wide"><span data-i18n-admin="projects.images">صور إضافية (يمكن اختيار عدة صور)</span><input id="projectImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+                <div class="wide muted tiny" id="projectImagesHint"></div>
+                <div class="wide"><div id="projectImagesList" class="thumbs"></div></div>
+                <div class="form-actions">
+                  <button class="primary" type="submit" data-i18n-admin="projects.save">حفظ المشروع</button>
+                  <button class="secondary" type="reset" id="projectReset" data-i18n-admin="projects.clear">مسح</button>
+                </div>
+              </form>
+              <p id="projectMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+            <div id="projectsList" class="records" aria-live="polite"></div>
+          </section>
+
+          <!-- Certificates -->
+          <section class="panel" id="panel-certificates">
+            <p class="eyebrow" data-i18n-admin="certificates.eyebrow">الشهادات والدورات</p>
+            <h1 data-i18n-admin="certificates.title">الشهادات والدورات</h1>
+            <p class="muted" data-i18n-admin="certificates.subtitle">أضف الشهادات وملفاتها وتحكم في نشرها.</p>
+            <div class="card">
+              <form id="certificateForm" class="form-grid">
+                <input type="hidden" name="id">
+                <label><span data-i18n-admin="certificates.title_en">اسم الشهادة (إنجليزي)</span><input name="title_en" required></label>
+                <label><span data-i18n-admin="certificates.title_ar">اسم الشهادة (عربي)</span><input name="title_ar"></label>
+                <label><span data-i18n-admin="certificates.issuer_en">الجهة المانحة (إنجليزي)</span><input name="issuer_en"></label>
+                <label><span data-i18n-admin="certificates.issuer_ar">الجهة المانحة (عربي)</span><input name="issuer_ar"></label>
+                <label><span data-i18n-admin="certificates.issue_date">تاريخ الحصول عليها</span><input name="issue_date" type="date"></label>
+                <label><span data-i18n-admin="certificates.category">التصنيف</span><input name="category"></label>
+                <label><span data-i18n-admin="certificates.credential_id">رقم الشهادة</span><input name="credential_id"></label>
+                <label><span data-i18n-admin="certificates.verify_url">رابط التحقق</span><input name="verify_url" type="url"></label>
+                <label class="wide"><span data-i18n-admin="certificates.summary_en">وصف مختصر (إنجليزي)</span><textarea name="summary_en" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="certificates.summary_ar">وصف مختصر (عربي)</span><textarea name="summary_ar" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="certificates.file">ملف الشهادة (PDF أو صورة)</span>
+                  <input id="certificateFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+                  <small data-i18n-admin="certificates.file.hint">الحد الأقصى 15MB.</small>
+                </label>
+                <div class="wide muted tiny" id="certificateCurrentFile"></div>
+                <div class="wide preview-row">
+                  <img id="certificatePreview" class="preview-img wide" alt="" hidden>
+                  <span id="certificateFileName" class="muted tiny" data-i18n-admin="certificates.file.none">لم يُختر ملف جديد</span>
+                </div>
+                <label><span data-i18n-admin="certificates.sort_order">ترتيب العرض</span><input name="sort_order" type="number" min="0" value="0"></label>
+                <label class="check"><input name="is_published" type="checkbox" checked><span data-i18n-admin="certificates.is_published">منشورة على الموقع</span></label>
+                <div class="form-actions">
+                  <button class="primary" type="submit" data-i18n-admin="certificates.save">حفظ الشهادة</button>
+                  <button class="secondary" type="reset" id="certificateReset" data-i18n-admin="certificates.clear">مسح</button>
+                </div>
+              </form>
+              <p id="certificateMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+            <div id="certificatesList" class="records" aria-live="polite"></div>
+          </section>
+
+          <!-- Resumes -->
+          <section class="panel" id="panel-resumes">
+            <p class="eyebrow" data-i18n-admin="resumes.eyebrow">السيرة الذاتية</p>
+            <h1 data-i18n-admin="resumes.title">ملفات السيرة الذاتية</h1>
+            <p class="muted" data-i18n-admin="resumes.subtitle">ارفع نسخة PDF لكل لغة. رفع نسخة جديدة يستبدل النسخة السابقة لنفس اللغة.</p>
+            <div class="card">
+              <form id="resumeForm" class="form-grid">
+                <label><span data-i18n-admin="resumes.language">لغة السيرة</span>
+                  <select name="language"><option value="en">English</option><option value="ar">العربية</option></select>
+                </label>
+                <label><span data-i18n-admin="resumes.file">ملف PDF</span><input id="resumeFile" type="file" accept="application/pdf" required></label>
+                <div class="form-actions"><button class="primary" type="submit" data-i18n-admin="resumes.save">رفع السيرة</button></div>
+              </form>
+              <p id="resumeMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+            <div id="resumesList" class="records" aria-live="polite"></div>
+          </section>
+
+          <!-- Education -->
+          <section class="panel" id="panel-education">
+            <p class="eyebrow" data-i18n-admin="education.eyebrow">التعليم والمؤهلات</p>
+            <h1 data-i18n-admin="education.title">التعليم والمؤهلات</h1>
+            <p class="muted" data-i18n-admin="education.subtitle">أضف مؤهلاتك التعليمية وتحكم في عرضها.</p>
+            <div class="card">
+              <form id="educationForm" class="form-grid">
+                <input type="hidden" name="id">
+                <label><span data-i18n-admin="education.institution_en">الجامعة أو المؤسسة (إنجليزي)</span><input name="institution_en"></label>
+                <label><span data-i18n-admin="education.institution_ar">الجامعة أو المؤسسة (عربي)</span><input name="institution_ar"></label>
+                <label><span data-i18n-admin="education.faculty_en">الكلية (إنجليزي)</span><input name="faculty_en"></label>
+                <label><span data-i18n-admin="education.faculty_ar">الكلية (عربي)</span><input name="faculty_ar"></label>
+                <label><span data-i18n-admin="education.field_en">التخصص (إنجليزي)</span><input name="field_en"></label>
+                <label><span data-i18n-admin="education.field_ar">التخصص (عربي)</span><input name="field_ar"></label>
+                <label><span data-i18n-admin="education.degree_en">الدرجة العلمية (إنجليزي)</span><input name="degree_en"></label>
+                <label><span data-i18n-admin="education.degree_ar">الدرجة العلمية (عربي)</span><input name="degree_ar"></label>
+                <label><span data-i18n-admin="education.start_year">سنة البداية</span><input name="start_year" type="number" min="1900" max="2100"></label>
+                <label><span data-i18n-admin="education.end_year">سنة التخرج</span><input name="end_year" type="number" min="1900" max="2100"></label>
+                <label><span data-i18n-admin="education.grade_en">التقدير (إنجليزي)</span><input name="grade_en"></label>
+                <label><span data-i18n-admin="education.grade_ar">التقدير (عربي)</span><input name="grade_ar"></label>
+                <label><span data-i18n-admin="education.gpa">المعدل</span><input name="gpa"></label>
+                <label><span data-i18n-admin="education.sort_order">ترتيب العرض</span><input name="sort_order" type="number" min="0" value="0"></label>
+                <label class="wide"><span data-i18n-admin="education.description_en">وصف أو تفاصيل (إنجليزي)</span><textarea name="description_en" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="education.description_ar">وصف أو تفاصيل (عربي)</span><textarea name="description_ar" rows="2"></textarea></label>
+                <label class="check"><input name="is_published" type="checkbox" checked><span data-i18n-admin="education.is_published">معروض على الموقع</span></label>
+                <div class="form-actions">
+                  <button class="primary" type="submit" data-i18n-admin="education.save">حفظ المؤهل</button>
+                  <button class="secondary" type="reset" id="educationReset" data-i18n-admin="education.clear">مسح</button>
+                </div>
+              </form>
+              <p id="educationMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+            <div id="educationList" class="records" aria-live="polite"></div>
+          </section>
+
+          <!-- Experience -->
+          <section class="panel" id="panel-experience">
+            <p class="eyebrow" data-i18n-admin="experience.eyebrow">الخبرات العملية</p>
+            <h1 data-i18n-admin="experience.title">الخبرات العملية والتدريبية</h1>
+            <p class="muted" data-i18n-admin="experience.subtitle">انقل خبراتك الحقيقية كما هي، واترك ما لا تتوفر معلوماته دون اختلاق.</p>
+            <div class="card">
+              <form id="experienceForm" class="form-grid">
+                <input type="hidden" name="id">
+                <label><span data-i18n-admin="experience.title_en">المسمى الوظيفي (إنجليزي)</span><input name="title_en"></label>
+                <label><span data-i18n-admin="experience.title_ar">المسمى الوظيفي (عربي)</span><input name="title_ar"></label>
+                <label><span data-i18n-admin="experience.org_en">اسم المؤسسة (إنجليزي)</span><input name="org_en"></label>
+                <label><span data-i18n-admin="experience.org_ar">اسم المؤسسة (عربي)</span><input name="org_ar"></label>
+                <label><span data-i18n-admin="experience.location_en">الموقع (إنجليزي)</span><input name="location_en"></label>
+                <label><span data-i18n-admin="experience.location_ar">الموقع (عربي)</span><input name="location_ar"></label>
+                <label><span data-i18n-admin="experience.start_date">تاريخ البداية</span><input name="start_date" type="date"></label>
+                <label><span data-i18n-admin="experience.end_date">تاريخ النهاية</span><input name="end_date" type="date"></label>
+                <label class="check"><input name="is_current" type="checkbox"><span data-i18n-admin="experience.is_current">خبرة حالية</span></label>
+                <label><span data-i18n-admin="experience.sort_order">ترتيب العرض</span><input name="sort_order" type="number" min="0" value="0"></label>
+                <label class="wide"><span data-i18n-admin="experience.description_en">المسؤوليات والمهام (إنجليزي، سطر لكل نقطة)</span><textarea name="description_en" rows="3"></textarea></label>
+                <label class="wide"><span data-i18n-admin="experience.description_ar">المسؤوليات والمهام (عربي، سطر لكل نقطة)</span><textarea name="description_ar" rows="3"></textarea></label>
+                <label class="wide"><span data-i18n-admin="experience.skills">المهارات 或 المجالات (مفصولة بفواصل)</span><input name="skills" placeholder="C++, Python, Teaching"></label>
+                <label class="check"><input name="is_published" type="checkbox" checked><span data-i18n-admin="experience.is_published">معروض على الموقع</span></label>
+                <div class="form-actions">
+                  <button class="primary" type="submit" data-i18n-admin="experience.save">حفظ الخبرة</button>
+                  <button class="secondary" type="reset" id="experienceReset" data-i18n-admin="experience.clear">مسح</button>
+                </div>
+              </form>
+              <p id="experienceMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+            <div id="experienceList" class="records" aria-live="polite"></div>
+          </section>
+
+          <!-- Skills -->
+          <section class="panel" id="panel-skills">
+            <p class="eyebrow" data-i18n-admin="skills.eyebrow">المهارات</p>
+            <h1 data-i18n-admin="skills.title">المهارات</h1>
+            <p class="muted" data-i18n-admin="skills.subtitle">صنف مهاراتك وتحكم في عرضها. لا تعرض نسب إتقان غير معتمدة.</p>
+            <div class="card">
+              <form id="skillForm" class="form-grid">
+                <input type="hidden" name="id">
+                <label><span data-i18n-admin="skills.name_en">اسم المهارة (إنجليزي)</span><input name="name_en"></label>
+                <label><span data-i18n-admin="skills.name_ar">اسم المهارة (عربي)</span><input name="name_ar"></label>
+                <label><span data-i18n-admin="skills.category">التصنيف</span>
+                  <select name="category">
+                    <option value="languages">Programming Languages</option><option value="web">Web Development</option>
+                    <option value="mobile">Mobile Development</option><option value="databases">Databases</option>
+                    <option value="ai">AI &amp; Data</option><option value="tools">Tools</option><option value="additional">Additional</option>
+                  </select>
+                </label>
+                <label><span data-i18n-admin="skills.level">المستوى (اختياري)</span><input name="level"></label>
+                <label><span data-i18n-admin="skills.icon">أيقونة أو رابط صورة (اختياري)</span><input name="icon"></label>
+                <label><span data-i18n-admin="skills.sort_order">ترتيب العرض</span><input name="sort_order" type="number" min="0" value="0"></label>
+                <label class="check"><input name="is_published" type="checkbox" checked><span data-i18n-admin="skills.is_published">معروضة على الموقع</span></label>
+                <div class="form-actions">
+                  <button class="primary" type="submit" data-i18n-admin="skills.save">حفظ المهارة</button>
+                  <button class="secondary" type="reset" id="skillReset" data-i18n-admin="skills.clear">مسح</button>
+                </div>
+              </form>
+              <p id="skillMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+            <div id="skillsList" class="records" aria-live="polite"></div>
+          </section>
+
+          <!-- Articles -->
+          <section class="panel" id="panel-articles">
+            <p class="eyebrow" data-i18n-admin="articles.eyebrow">المدونة والمقالات</p>
+            <h1 data-i18n-admin="articles.title">المدونة والمقالات</h1>
+            <p class="muted" data-i18n-admin="articles.subtitle">أنشئ المسودات وانشرها. تُعرض المقالات المنشورة في صفحة المدونة.</p>
+            <div class="card">
+              <form id="articleForm" class="form-grid">
+                <input type="hidden" name="id">
+                <label><span data-i18n-admin="articles.slug">المعرف (Slug)</span><input name="slug" placeholder="my-article"></label>
+                <label><span data-i18n-admin="articles.category_key">مفتاح التصنيف</span><input name="category_key" placeholder="python"></label>
+                <label><span data-i18n-admin="articles.title_en">عنوان المقال (إنجليزي)</span><input name="title_en" required></label>
+                <label><span data-i18n-admin="articles.title_ar">عنوان المقال (عربي)</span><input name="title_ar"></label>
+                <label><span data-i18n-admin="articles.category_en">اسم التصنيف (إنجليزي)</span><input name="category_en"></label>
+                <label><span data-i18n-admin="articles.category_ar">اسم التصنيف (عربي)</span><input name="category_ar"></label>
+                <label class="wide"><span data-i18n-admin="articles.excerpt_en">الملخص (إنجليزي)</span><textarea name="excerpt_en" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="articles.excerpt_ar">الملخص (عربي)</span><textarea name="excerpt_ar" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="articles.content_en">محتوى المقال (إنجليزي، سطر لكل فقرة)</span><textarea name="content_en" rows="6"></textarea></label>
+                <label class="wide"><span data-i18n-admin="articles.content_ar">محتوى المقال (عربي، سطر لكل فقرة)</span><textarea name="content_ar" rows="6"></textarea></label>
+                <label><span data-i18n-admin="articles.tags">الكلمات المفتاحية (مفصولة بفواصل)</span><input name="tags"></label>
+                <label><span data-i18n-admin="articles.published_at">تاريخ النشر</span><input name="published_at" type="date"></label>
+                <label><span data-i18n-admin="articles.sort_order">ترتيب أو أولوية العرض</span><input name="sort_order" type="number" min="0" value="0"></label>
+                <label class="check"><input name="is_published" type="checkbox"><span data-i18n-admin="articles.is_published">منشور</span></label>
+                <label class="wide"><span data-i18n-admin="articles.cover">صورة الغلاف</span><input id="articleCover" type="file" accept="image/jpeg,image/png,image/webp">
+                  <small id="articleCoverName" class="muted"></small>
+                </label>
+                <label><span data-i18n-admin="articles.meta_title_en">Meta Title (إنجليزي)</span><input name="meta_title_en"></label>
+                <label><span data-i18n-admin="articles.meta_title_ar">Meta Title (عربي)</span><input name="meta_title_ar"></label>
+                <label class="wide"><span data-i18n-admin="articles.meta_description_en">Meta Description (إنجليزي)</span><textarea name="meta_description_en" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="articles.meta_description_ar">Meta Description (عربي)</span><textarea name="meta_description_ar" rows="2"></textarea></label>
+                <div class="form-actions">
+                  <button class="primary" type="submit" data-i18n-admin="articles.save">حفظ المقال</button>
+                  <button class="secondary" type="reset" id="articleReset" data-i18n-admin="articles.clear">مسح</button>
+                </div>
+              </form>
+              <p id="articleMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+            <div id="articlesList" class="records" aria-live="polite"></div>
+          </section>
+
+          <!-- Settings -->
+          <section class="panel" id="panel-settings">
+            <p class="eyebrow" data-i18n-admin="settings.eyebrow">إعدادات الموقع</p>
+            <h1 data-i18n-admin="settings.title">إعدادات الموقع</h1>
+            <p class="muted" data-i18n-admin="settings.subtitle">إعدادات عامة اختيارية.</p>
+            <div class="card">
+              <form id="settingsForm" class="form-grid">
+                <label class="wide"><span data-i18n-admin="settings.site_title">عنوان الموقع</span><input name="site_title"></label>
+                <label class="wide"><span data-i18n-admin="settings.site_description">وصف الموقع الافتراضي</span><textarea name="site_description" rows="2"></textarea></label>
+                <label class="wide"><span data-i18n-admin="settings.contact_email">البريد الإلكتروني للتواصل</span><input name="contact_email" type="email"></label>
+                <div class="form-actions"><button class="primary" type="submit" data-i18n-admin="settings.save">حفظ الإعدادات</button></div>
+              </form>
+              <p id="settingsMessage" class="message" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase/config.js"></script>
+  <script src="../assets/js/supabase/client.js"></script>
+  <script src="../assets/js/supabase/auth.js"></script>
+  <script src="../assets/js/supabase/media.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -55,17 +55,30 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  fetch("data/articles.json")
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-      articles = data;
-      renderCategories();
-      render();
-    })
-    .catch(function () {
-      grid.innerHTML =
-        '<p class="form-note">Could not load articles — if you opened this file directly from disk, run a local server (see README) or view it on your deployed site.</p>';
-    });
+  function start(data) {
+    articles = data || [];
+    renderCategories();
+    render();
+  }
+
+  function showError() {
+    grid.innerHTML =
+      '<p class="form-note">Could not load articles — if you opened this file directly from disk, run a local server (see README) or view it on your deployed site.</p>';
+  }
+
+  (async function () {
+    // Prefer Supabase when configured; fall back to the bundled JSON data.
+    if (window.portfolioArticles) {
+      var rows = await window.portfolioArticles.loadPublished();
+      if (rows && rows.length) { start(rows); return; }
+    }
+    try {
+      var response = await fetch("data/articles.json");
+      start(await response.json());
+    } catch (err) {
+      showError();
+    }
+  })();
 
   if (search) search.addEventListener("input", render);
 

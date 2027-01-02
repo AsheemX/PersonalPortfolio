@@ -41,15 +41,30 @@ document.addEventListener("DOMContentLoaded", function () {
       : "";
   }
 
-  fetch("data/articles.json")
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
+  function showError() {
+    container.innerHTML =
+      '<p class="form-note">Could not load this article — if you opened this file directly from disk, run a local server (see README) or view it on your deployed site.</p>';
+  }
+
+  (async function () {
+    // Prefer Supabase when configured; fall back to the bundled JSON data.
+    if (window.portfolioArticles) {
+      var rows = await window.portfolioArticles.loadPublished();
+      if (rows && rows.length) {
+        render(rows);
+        const langBtn = document.querySelector("[data-lang-toggle]");
+        if (langBtn) langBtn.addEventListener("click", function () { render(rows); });
+        return;
+      }
+    }
+    try {
+      var response = await fetch("data/articles.json");
+      var data = await response.json();
       render(data);
       const langBtn = document.querySelector("[data-lang-toggle]");
       if (langBtn) langBtn.addEventListener("click", function () { render(data); });
-    })
-    .catch(function () {
-      container.innerHTML =
-        '<p class="form-note">Could not load this article — if you opened this file directly from disk, run a local server (see README) or view it on your deployed site.</p>';
-    });
+    } catch (err) {
+      showError();
+    }
+  })();
 });
